@@ -1463,14 +1463,14 @@ function autoFill(o){
 }
 
 // ---------- modals ----------
-function addCloseX(m){const c=m.querySelector('.card');if(!c||c.querySelector(':scope > .mX'))return;if(m.id==='mWiz'&&!$('#wCancel'))return;c.insertAdjacentHTML('afterbegin','<button class="mX" aria-label="Close this window" title="Close">✕</button>');c.querySelector(':scope > .mX').onclick=()=>m.classList.remove('show')}
+function addCloseX(m){const c=m.querySelector('.card');if(!c||c.querySelector(':scope > .mX'))return;c.insertAdjacentHTML('afterbegin','<button class="mX" aria-label="Close this window" title="Close">✕</button>');c.querySelector(':scope > .mX').onclick=()=>m.classList.remove('show')}
 function modal(id,html){const m=$(id);m.querySelector('.card').innerHTML=html;m.classList.add('show');addCloseX(m);return m}
 document.addEventListener('pointerdown',e=>{const m=e.target;if(m.classList&&m.classList.contains('modal')&&m.classList.contains('show')&&(m.id!=='mWiz'||$('#wCancel')))m.classList.remove('show')});
 new MutationObserver(()=>{for(const m of document.querySelectorAll('.modal.show'))addCloseX(m)}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class'],childList:true});
 function closeModal(id){$(id).classList.remove('show')}
 const seg=(name,opts,val)=>`<div class="seg" role="radiogroup">${opts.map(([v,t])=>`<label><input type="radio" name="${name}" value="${v}" ${String(val)===String(v)?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
 function wizard(edit,fresh){
- const S=edit?st.S:{...DEF,...(loadSaved()?.S||{}),start:loadSaved()&&!fresh?'continue':'generate'};
+ const S=edit?st.S:{...DEF,...(loadSaved()?.S||{}),mapW:DEF.mapW,mapD:DEF.mapD,start:loadSaved()&&!fresh?'continue':'generate'};
  const saved=loadSaved();
  const sizes=[[SANDBOX_M,'Planet Coaster 2 sandbox (1,600 ft)'],[250,'250 m'],[500,'500 m'],[750,'750 m'],[1000,'1000 m'],['c','Custom']];
  const sizeVal=S.mapW===S.mapD&&[SANDBOX_M,250,500,750,1000].includes(S.mapW)?S.mapW:'c';
@@ -1808,7 +1808,7 @@ function gameModal(){if(!gameModal.noted){gameModalNote();gameModal.noted=1;setT
 let dlNS=null;try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(n=>{dlNS=n}).catch(()=>{})}catch(e){}
 // file inputs
 const fj=document.createElement('input');fj.type='file';fj.accept='.json,application/json';fj.id='fileJson';fj.hidden=true;document.body.appendChild(fj);
-fj.onchange=async()=>{const f=fj.files[0];fj.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!Array.isArray(j.items))throw 0;const ok=j.items.filter(i=>i&&KINDS[i.kind]&&(KINDS[i.kind].line?Array.isArray(i.pts):isFinite(i.x)));st.S={...DEF,...j.S};st.S.mapW=clamp(+st.S.mapW||500,50,MAX_MAP);st.S.mapD=clamp(+st.S.mapD||500,50,MAX_MAP);st.items=ok.map(i=>({...i,id:uid(),name:String(i.name||'').slice(0,40)}));st.terrain=Array.isArray(j.terrain)&&j.terrain.length===TN*TN?{n:TN,h:j.terrain.map(v=>clamp(+v||0,-500,1000))}:null;terrCanvas=null;undo=[];redo=[];saveOK=true;closeModal('#mWiz');boot();toast(`Opened ${ok.length} items`)}catch(e){toast('That file is not a Park Plot plan',true)}};
+fj.onchange=async()=>{const f=fj.files[0];fj.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!Array.isArray(j.items))throw 0;const ok=j.items.filter(i=>i&&KINDS[i.kind]&&(KINDS[i.kind].line?Array.isArray(i.pts):isFinite(i.x)));st.S={...DEF,...j.S};st.S.mapW=clamp(+st.S.mapW||500,50,MAX_MAP);st.S.mapD=clamp(+st.S.mapD||500,50,MAX_MAP);const idMap={};st.items=ok.map(i=>{const n=uid();if(i.id)idMap[i.id]=n;return{...i,id:n,name:String(i.name||'').slice(0,40)}});for(const i of st.items)if(i.auto)i.auto=idMap[i.auto]||i.auto;st.terrain=Array.isArray(j.terrain)&&j.terrain.length===TN*TN?{n:TN,h:j.terrain.map(v=>clamp(+v||0,-500,1000))}:null;terrCanvas=null;undo=[];redo=[];saveOK=true;closeModal('#mWiz');boot();toast(`Opened ${ok.length} items`)}catch(e){toast('That file is not a Park Plot plan',true)}};
 const fi=document.createElement('input');fi.type='file';fi.accept='image/*';fi.id='fileImg';fi.hidden=true;document.body.appendChild(fi);
 fi.onchange=()=>{const f=fi.files[0];fi.value='';if(!f)return;const img=new Image();img.onload=()=>{st.underlay=img;if(st.pc2Fit){st.pc2Fit=0;st.S.mapD=Math.round(st.S.mapW*img.naturalHeight/img.naturalWidth);fit();commit();setTimeout(()=>scaleModal(true),250)}else render();toast('Screenshot placed under the map. Adjust opacity in Menu.')};img.src=URL.createObjectURL(f)};
 
@@ -1859,6 +1859,8 @@ function initMini(){
  addEventListener('storage',e=>{if(e.key===KEY)load()});addEventListener('resize',load);load();
 }
 
+// test switch (off for users; only Park Plot's own tests turn it on)
+try{if(localStorage.getItem('parkplot.testHook')==='1')window.__pp={st,cam,KINDS,DEF,PC2SIZE_FT,PC2BOUND,bb,commit,render,fmt,itemPoly,get undoLen(){return undo.length},I18N,LANG,TIP_URL,POSTHOG_KEY}}catch(e){}
 // start
 if(MINI)initMini();
 else{
