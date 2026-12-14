@@ -50,7 +50,15 @@ kbd{display:inline-block;background:var(--key);color:#fff;border-radius:4px;font
 #main{display:grid;grid-template-columns:210px 1fr 310px;gap:10px;padding:0 10px 10px;min-height:0}
 #pal,#side{background:var(--panel);border-radius:18px;box-shadow:0 6px 20px rgba(0,30,80,.25)}
 #pal{overflow:auto;padding:10px}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;padding:6px 0 10px}.feat{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;background:var(--acc2);cursor:pointer}.feat input{width:20px;height:20px;margin-top:2px;flex:none}.feat b{display:block;font-size:14px}.feat small{display:block;opacity:.8;font-size:12.5px;line-height:1.35}
+.tip.pro{border-left-color:#ffd21f!important;background:rgba(255,210,31,.10)!important}
+.setupLine{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--acc2);font-size:14.5px}.setupLine a{margin-left:8px;font-weight:800}
+.wMore{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:6px 12px}.wMore>summary{cursor:pointer;font-weight:800;padding:8px 2px;font-size:15px}.wMore>summary small{font-weight:600;opacity:.7}
 #pal h4{margin:12px 6px 4px;font-size:13px;color:var(--acc);font-weight:800}
+#pal .tool.genU{background:rgba(255,210,31,.14);border:1.5px solid rgba(255,210,31,.55);font-weight:800;margin:4px 0}#pal .tool.genU:hover{background:rgba(255,210,31,.26)}
+#pal .utilLn{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:4px 10px;opacity:.85;cursor:pointer}#pal .utilLn input{width:16px;height:16px}
+#layerGrp .uv.on{background:#aaff28;color:#111}
+.utab td{padding:3px 6px;vertical-align:middle}.utab input{width:90px}.utab .src{font-size:11px;font-weight:700;border-radius:999px;padding:2px 7px;white-space:nowrap}.utab .src.est{background:rgba(255,180,0,.18);color:#ffbf3a}.utab .src.game{background:rgba(31,157,85,.2);color:#5fe39a}.utab .src.guide{background:rgba(120,160,255,.18);color:#9ab8ff}.utab .src.rule{background:rgba(200,120,255,.18);color:#d7a6ff}
 #pal .tool{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;border-radius:999px;padding:5px 8px;min-height:36px;font-size:13.5px;font-weight:600;color:var(--ink)}
 #pal .tool:hover{background:var(--acc2)}
 #pal .tool.on{background:var(--accHi);color:var(--key)}
@@ -281,7 +289,7 @@ const MAX_MAP=1000; // largest plan allowed (for real-park layouts)
 const SANDBOX_M=1600/3.2808; // PC2 sandbox edge: 1,600 × 1,600 ft, confirmed in game by Steve 2026-12-13 (earlier 564 ft billboard count was wrong)
 
 const C={purple:'#b06cff',blue:'#4f9dff',green:'#2fc76a',dkgreen:'#1b7a3c',teal:'#2dd4bf',ltblue:'#8fd8ff',brown:'#a86a2c',yellow:'#ffd21f',black:'#111111',white:'#f8fafc',red:'#ef4444',maroon:'#8e1537',gold:'#ff9f1a'};
-const PATH_W={thin:3,thick:6,bold:10};
+const PATH_W={thin:4,thick:6,bold:10};
 const KINDS={
  ride:{label:'Ride',g:'Rides',c1:C.purple,rank:10,blocks:1,ride:1,subs:{
   coaster_thrill:{label:'Thrill coaster',w:90,d:55,h:35,e:7.2,f:6.2,n:4.3,thrill:1},
@@ -301,7 +309,7 @@ const KINDS={
  guest:{label:'Guest building',g:'Buildings',c1:C.blue,rank:11,blocks:1,subs:{
   food:{label:'Food stall',tag:'FOOD',w:4,d:4,h:5},drink:{label:'Drinks stall',tag:'DRINK',w:4,d:4,h:4},restroom:{label:'Restrooms',tag:'RESTROOM',w:10,d:7,h:4},
   shop:{label:'Gift shop stall',tag:'SHOP',w:4,d:4,h:5},seating:{label:'Seating / rest area',tag:'SEATING',w:12,d:8,h:2},restaurant:{label:'Restaurant',tag:'RESTAURANT',w:20,d:14,h:7},
-  firstaid:{label:'First aid',tag:'FIRST AID',w:8,d:6,h:4},info:{label:'Info / ATM',tag:'INFO',w:5,d:4,h:3},changing:{label:'Changing rooms',tag:'CHANGING',w:10,d:8,h:4}}},
+  firstaid:{label:'First aid',tag:'FIRST AID',w:8,d:6,h:4},info:{label:'Info / ATM',tag:'INFO',w:5,d:4,h:3},changing:{label:'Changing rooms',tag:'CHANGING',w:10,d:8,h:4},dryer:{label:'Body dryer',tag:'DRYER',w:3,d:3,h:3}}},
  staff:{label:'Staff building',g:'Buildings',c1:C.blue,c2:C.white,rank:11,blocks:1,subs:{
   staff_room:{label:'Staff room',tag:'STAFF',w:10,d:8,h:4},mechanic:{label:'Mechanic workshop',tag:'MECHANIC',w:10,d:8,h:5},lifeguard:{label:'Lifeguard station',tag:'LIFEGUARD',w:5,d:5,h:4},
   janitor:{label:'Janitor closet',tag:'JANITOR',w:6,d:5,h:3},security:{label:'Security office',tag:'SECURITY',w:8,d:6,h:4}}},
@@ -315,14 +323,16 @@ const KINDS={
  pooltile:{label:'Pool square',g:'Water park',c1:C.ltblue,c2:C.white,rank:4,blocks:1,tile:1,subs:{low:{label:'Pool square — low',tag:'LOW',w:4,d:4,h:1},normal:{label:'Pool square — normal',tag:'NORMAL',w:4,d:4,h:1},deep:{label:'Pool square — deep',tag:'DEEP',w:4,d:4,h:1}}},
  water:{label:'Water',g:'Scenery & terrain',c1:C.teal,rank:0,subs:{lake:{label:'Lake / pond',w:80,d:50,h:1},river:{label:'River',w:140,d:18,h:1}}},
  mountain:{label:'Mountain',g:'Scenery & terrain',c1:C.brown,rank:1,subs:{mountain:{label:'Mountain',w:90,d:70,h:40},hill:{label:'Hill',w:50,d:40,h:12}}},
- power:{label:'Power',g:'Utilities',c1:C.red,rank:11,blocks:1,subs:{generator:{label:'Power / generator',tag:'POWER',w:8,d:8,h:4}}},
- plumbing:{label:'Plumbing',g:'Utilities',c1:C.maroon,rank:11,blocks:1,subs:{pump:{label:'Water treatment',tag:'H2O',w:8,d:8,h:4}}},
+ power:{label:'Power',g:'Utilities',c1:C.red,rank:11,blocks:1,subs:{generator:{label:'Generator',tag:'GEN',w:8,d:8,h:4},solar_s:{label:'Solar panel — small',tag:'SOLAR',w:10,d:8,h:3},solar_l:{label:'Solar panel — large',tag:'SOLAR',w:20,d:14,h:3},distributor:{label:'Power distributor',tag:'DIST',w:3,d:3,h:3}}},
+ plumbing:{label:'Water',g:'Utilities',c1:C.maroon,rank:11,blocks:1,subs:{pump:{label:'Water pump',tag:'PUMP',w:8,d:8,h:4},filter:{label:'Water filter',tag:'FILTER',w:6,d:6,h:3},tower:{label:'Water tower',tag:'TOWER',w:8,d:8,h:12},well:{label:'Underground well',tag:'WELL',w:6,d:6,h:3}}},
+  poolheat:{label:'Pool heater',g:'Water park',dot:1,c1:'#ff7a1a',rank:7,subs:{heater:{label:'Pool heater',w:2.5,d:2.5,h:1,col:'#ff7a1a',sp:'#ffd21f'}}},
  powerline:{label:'Power line',g:'Utilities',line:1,c1:C.red,rank:7,subs:{line:{label:'Power line',width:1,h:1}}},
  pipe:{label:'Plumbing line',g:'Utilities',line:1,c1:C.maroon,rank:7,subs:{line:{label:'Plumbing line',width:1,h:1}}},
  measure:{label:'Measurement',g:'Tools',line:1,c1:'#ffffff',rank:30,subs:{tape:{label:'Tape measure',width:.5,h:0}}},
  path:{label:'Path',g:'Paths',line:1,c1:C.yellow,rank:5,blocks:1,subs:{path:{label:'Path',width:6,h:2}}},
  highway:{label:'Highway walkway',g:'Paths',line:1,c1:C.yellow,c2:C.black,rank:5,blocks:1,subs:{highway:{label:'Highway walkway',width:12,h:2}}},
- queue:{label:'Queue line',g:'Paths',line:1,c1:C.yellow,c2:C.white,rank:6,subs:{queue:{label:'Queue line',width:2,h:2}}}
+ staffpath:{label:'Staff path',g:'Paths',line:1,c1:C.yellow,c2:C.red,rank:5,blocks:1,subs:{staff:{label:'Staff path',width:4,h:2}}},
+  queue:{label:'Queue line',g:'Paths',line:1,c1:C.yellow,c2:C.white,rank:6,subs:{queue:{label:'Queue line',width:1.5,h:2}}}
 };
 // Game ride sizes in metres (w x d = room needed while running; pw x pd = ride at rest).
 // Flat rides: community sheet 'PLANET COASTER 2 - FLAT RIDE MEASURMENT REFERENCE' (rounded up to the metre).
@@ -332,34 +342,35 @@ KINDS.gameride={label:'Game ride',g:'Rides',c1:C.purple,rank:10,blocks:1,ride:1,
 KINDS.ride.subs.custom={label:'Custom ride',w:30,d:30,h:12};
 KINDS.ride.subs.any={label:'Ride',w:40,d:30,h:15};
 // Path items: round dots centred on walkways (bigger than a thin path, smaller than a thick one).
-KINDS.pathitem={label:'Path item',g:'Paths',dot:1,c1:'#5b3417',rank:7,subs:{bin:{label:'Trash can',w:4,d:4,h:1,col:'#5b3417'},bench:{label:'Bench',w:4,d:4,h:1,col:'#5b3417',sp:'#ffffff'},lamp:{label:'Lamp / lighting',w:4,d:4,h:4,col:'#8b0f0f',sp:'#ffffff'},heater:{label:'Heater',w:4,d:4,h:2,col:'#8b0f0f',sp:'#a8a8a8'}}};
+KINDS.pathitem={label:'Path item',g:'Paths',dot:1,c1:'#5b3417',rank:7,subs:{bin:{label:'Trash can',w:4,d:4,h:1,col:'#5b3417'},bench:{label:'Bench',w:4,d:4,h:1,col:'#5b3417',sp:'#ffffff'},lamp:{label:'Lamp / lighting',w:4,d:4,h:4,col:'#8b0f0f',sp:'#ffffff'},heater:{label:'Heater',w:4,d:4,h:2,col:'#8b0f0f',sp:'#a8a8a8'},camera:{label:'Security camera',w:2.5,d:2.5,h:3,col:'#2b2b2b',sp:'#7df9ff'}}};
 KINDS.ent={label:'Entertainment',g:'Entertainment',c1:C.purple,rank:10,subs:{arcade:{label:'Arcade building / area',w:20,d:15,h:6},area:{label:'Entertainment area',w:20,d:20,h:4}}};
 KINDS.arcgame={label:'Arcade game',g:'Entertainment',dot:1,c1:C.purple,rank:9,subs:{game:{label:'Arcade game',w:3,d:3,h:3,col:'#7a3fd1',sp:'#000000'}}};
 KINDS.parade={label:'Parade route',g:'Entertainment',line:1,c1:C.purple,c2:'#000000',rank:4.5,subs:{route:{label:'Parade route',width:16,h:0}}};
 const PATHK=new Set(['path','highway','queue']);
-const AUTO_DOTS={bench:{start:6,step:12,label:'🪑 Benches'},bin:{start:12,step:24,label:'🗑 Trash cans'},heater:{start:24,step:24,label:'🔥 Heaters'}};
+const AUTO_DOTS={bench:{start:6,step:12,label:'🪑 Benches'},bin:{start:12,step:24,label:'🗑 Trash cans'},heater:{start:24,step:24,label:'🔥 Heaters'},camera:{start:3,step:25/3.2808,label:'📷 Cameras'}};
 
 const SUB=it=>KINDS[it.kind].subs[it.sub]||Object.values(KINDS[it.kind].subs)[0];
 
 // Palette definitions: [kind, sub, label, extra]
 const PAL_DETAIL=[
+ ['Utilities',[['power','generator'],['power','solar_s'],['power','solar_l'],['power','distributor'],['plumbing','pump'],['plumbing','tower'],['plumbing','well'],['plumbing','filter'],['poolheat','heater']],0,'util'],
  ['Rides',[['ride','any','Ride']],1],
  ['Pools',[['pooltile','low','Pool square — LOW'],['pooltile','normal','Pool square — NORMAL'],['pooltile','deep','Pool square — DEEP'],['pool','wave_pool']]],
- ['Guest buildings',[['guest','food'],['guest','drink'],['guest','restaurant'],['guest','restroom'],['guest','seating'],['guest','shop'],['guest','firstaid'],['guest','info'],['guest','changing']]],
+ ['Guest buildings',[['guest','food'],['guest','drink'],['guest','restaurant'],['guest','restroom'],['guest','seating'],['guest','shop'],['guest','firstaid'],['guest','info'],['guest','changing'],['guest','dryer']]],
  ['Staff & entrance',[['staff','staff_room'],['staff','mechanic'],['staff','lifeguard'],['staff','janitor'],['staff','security'],['entrance','main']]],
- ['Paths',[['path','path','Path — thin',{w:'thin'}],['path','path','Path — thick',{w:'thick'}],['path','path','Path — bold',{w:'bold'}],['highway','highway'],['queue','queue'],['pathitem','bin','Trash can'],['pathitem','bench','Bench'],['pathitem','lamp','Lamp / light'],['pathitem','heater','Heater']]],
- ['Utilities',[['power','generator'],['powerline','line'],['plumbing','pump'],['pipe','line']]],
+ ['Paths',[['path','path','Path — thin',{w:'thin'}],['path','path','Path — thick',{w:'thick'}],['path','path','Path — bold',{w:'bold'}],['highway','highway'],['queue','queue'],['staffpath','staff','Staff path'],['pathitem','bin','Trash can'],['pathitem','bench','Bench'],['pathitem','lamp','Lamp / light'],['pathitem','heater','Heater'],['pathitem','camera','Security camera']]],
  ['Scenery & terrain',[['attraction','main','★ Main attraction'],['scenery','garden'],['scenery','theming'],['scenery','shade'],['scenery','plaza'],['forest','forest'],['trees','one'],['trees','two'],['water','lake'],['water','river'],['mountain','mountain'],['mountain','hill']]]
 ];
 const PAL_SIMPLE=[
+ ['Utilities',[['power','generator'],['power','distributor'],['plumbing','pump']],0,'util'],
  ['Rides',[['ride','any','Ride']],1],
  ['Pools',[['pooltile','normal','Pool square']]],
  ['Buildings',[['guest','food'],['guest','drink'],['guest','restroom'],['guest','seating'],['guest','shop'],['staff','staff_room','Staff building'],['entrance','main']]],
  ['Paths',[['path','path','Path'],['queue','queue'],['pathitem','bin','Trash can'],['pathitem','bench','Bench'],['pathitem','lamp','Lamp / light'],['pathitem','heater','Heater']]],
- ['Other',[['power','generator','Utility'],['scenery','garden','Scenery'],['water','lake','Water'],['mountain','mountain','Mountain'],['attraction','main','★ Main attraction']]]
+ ['Other',[['scenery','garden','Scenery'],['water','lake','Water'],['mountain','mountain','Mountain'],['attraction','main','★ Main attraction']]]
 ];
 
-const DEF={layout:'loop',snap:1,poolSize:4,name:'My Park',detail:'detailed',curved:1,parkType:'both',focus:'both',mapW:1600/3.2808,mapD:1600/3.2808,terrain:'flat',underground:1,sky:1,skyMax:120,ugMin:-40,collision:1,help:1,live:1,suggest:1,guests:3000,climate:'mild',units:'ft',labels:1,ghost:1,start:'generate'};
+const DEF={level:'pro',dlvl:'low',autoUtil:1,utilUG:1,sun:0,security:0,layout:'loop',snap:1,poolSize:4,name:'My Park',detail:'detailed',curved:1,parkType:'both',focus:'both',mapW:1600/3.2808,mapD:1600/3.2808,terrain:'flat',underground:1,sky:1,skyMax:120,ugMin:-40,collision:1,help:1,live:1,suggest:1,guests:3000,climate:'mild',units:'ft',labels:1,ghost:1,start:'generate'};
 const st={terrain:null,S:{...DEF},items:[],view:'all',place:'surface',tool:'select',toolOpt:null,shape:'box',sel:null,mode:'plan',draft:null,markers:[],blocked:null,underlay:null,ulOp:.5};
 let undo=[],redo=[];
 const MINI=location.hash==='#mini';
@@ -414,7 +425,7 @@ function findBlock(it,list=st.items){
  for(const o of list){if(o.id===it.id)continue;const ko=KINDS[o.kind];if(!ko.blocks)continue;if(!(ki.ride||ko.ride))continue;if(ki.ride&&ko.ride&&!ki.line&&!ko.line)continue;if(ki.line&&ko.line)continue;if(!zOver(it,o))continue;if(overlaps(it,o))return o}
  return null;
 }
-const nameOf=it=>it.name||(isSimple()&&it.kind==='power'?'Utility':SUB(it).label);
+const nameOf=it=>it.name||SUB(it).label;
 
 // ---------- terrain ----------
 const TN=64;let terrCanvas=null;const brush={size:40,str:2};
@@ -438,7 +449,7 @@ const poolS=()=>clamp(+st.S.poolSize||4,1,20);
 const tkey=t=>`${t.gx},${t.gy},${Math.round(t.z)}`;
 function buildTileSet(){st._tiles=new Set(st.items.filter(i=>i.kind==='pooltile').map(tkey))}
 function makeTile(gx,gy,sub,z){const S=poolS();return{id:uid(),kind:'pooltile',sub,gx,gy,x:(gx+.5)*S,y:(gy+.5)*S,w:S,d:S,rot:0,z:z??(st.place==='underground'?-6:st.place==='sky'?25:-.5),h:1,name:''}}
-function poolGroups(){const T=st.items.filter(i=>i.kind==='pooltile'),m=new Map(T.map(t=>[tkey(t),t])),seen=new Set(),out=[];
+function poolGroups(list=st.items){const T=list.filter(i=>i.kind==='pooltile'),m=new Map(T.map(t=>[tkey(t),t])),seen=new Set(),out=[];
  for(const t of T){const k0=tkey(t);if(seen.has(k0))continue;seen.add(k0);const comp=[],q=[t];while(q.length){const c=q.pop();comp.push(c);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=`${c.gx+dx},${c.gy+dy},${Math.round(c.z)}`;if(m.has(k)&&!seen.has(k)){seen.add(k);q.push(m.get(k))}}}
   const S=t.w,xs=comp.map(c=>c.x),ys=comp.map(c=>c.y),x0=Math.min(...xs)-S/2,x1=Math.max(...xs)+S/2,y0=Math.min(...ys)-S/2,y1=Math.max(...ys)+S/2;
   out.push({kind:'pool',sub:'pool',group:1,x:(x0+x1)/2,y:(y0+y1)/2,w:x1-x0,d:y1-y0,rot:0,z:t.z,h:1,tiles:comp.length,low:comp.filter(c=>c.sub==='low').length,deep:comp.filter(c=>c.sub==='deep').length,name:'Pool'})}
@@ -480,9 +491,11 @@ const cam={x:250,y:250,z:1};
 function sizeCanvas(c){const r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);const w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));if(c.width!==w||c.height!==h){c.width=w;c.height=h}return[r.width,r.height,d]}
 const w2s=(x,y)=>[(x-cam.x)*cam.z+PW/2,(y-cam.y)*cam.z+PH/2];
 const s2w=(x,y)=>[(x-PW/2)/cam.z+cam.x,(y-PH/2)/cam.z+cam.y];
+cp.addEventListener('pointermove',e=>{if(st.tool==='place:power:distributor'||st.tool==='place:plumbing:filter'){const r=cp.getBoundingClientRect();st.ptr=s2w(e.clientX-r.left,e.clientY-r.top);renderPlan()}else if(st.ptr){st.ptr=null}});
+cp.addEventListener('pointerleave',()=>{if(st.ptr){st.ptr=null;renderPlan()}});
 function fit(){const r=cp.getBoundingClientRect();PW=r.width||800;PH=r.height||600;cam.z=Math.min(PW/(st.S.mapW*1.12),PH/(st.S.mapD*1.12));cam.x=st.S.mapW/2;cam.y=st.S.mapD/2}
 const visLayer=l=>st.view==='all'||st.view===l;
-const HIDE_CATS=[['rides','Rides',['ride','waterride','gameride','station','transit']],['ent','Entertainment & arcades',['ent','arcgame']],['parade','Parade routes',['parade']],['paths','Paths & queues',['path','highway','queue']],['pathitems','Trash cans, benches, lamps, heaters',['pathitem']],['buildings','Shops, food & staff buildings',['guest','staff','entrance']],['pools','Pools',['pool','pooltile']],['scenery','Scenery, trees, water & hills',['scenery','forest','trees','water','mountain','attraction']],['utilities','Power & plumbing',['power','plumbing','powerline','pipe']],['measure','Tape measurements',['measure']]];
+const HIDE_CATS=[['rides','Rides',['ride','waterride','gameride','station','transit']],['ent','Entertainment & arcades',['ent','arcgame']],['parade','Parade routes',['parade']],['paths','Paths & queues',['path','highway','queue','staffpath']],['pathitems','Trash cans, benches, lamps, heaters',['pathitem']],['buildings','Shops, food & staff buildings',['guest','staff','entrance']],['pools','Pools',['pool','pooltile','poolheat']],['scenery','Scenery, trees, water & hills',['scenery','forest','trees','water','mountain','attraction']],['utilities','Power & plumbing',['power','plumbing','powerline','pipe']],['measure','Tape measurements',['measure']]];
 const CAT_OF={};for(const [c,,ks] of HIDE_CATS)for(const k of ks)CAT_OF[k]=c;
 const typeKey=i=>i.kind==='gameride'?'gameride:'+(KINDS.gameride.subs[i.sub]?.cat||'flat'):i.kind==='path'?'path:'+(lineW(i)<=PATH_W.thin?'thin':lineW(i)<=PATH_W.thick?'thick':'bold'):i.kind+':'+i.sub;
 const typeLabel=k=>{const [a,b]=k.split(':');if(a==='gameride')return b==='coaster'?'Game coaster blueprints':'Game flat rides';if(a==='path')return'Path — '+b;return KINDS[a]?.subs[b]?.label||k};
@@ -515,7 +528,7 @@ function drawItem(ctx,it,alpha,T,z,labels){
  if(it.kind==='measure'){const wp=linePts(it);if(wp.length>1)drawMeasure(ctx,wp,T,it);return}
  if(k.line){
   const pts=linePts(it).map(p=>T(p[0],p[1]));if(pts.length<2)return;
-  const util=it.kind==='powerline'||it.kind==='pipe';const lw=Math.max(util?2:it.kind==='transit'?3.5:3,lineW(it)*z);
+  const util=it.kind==='powerline'||it.kind==='pipe';const lw=Math.max(util||it.kind==='queue'?2:it.kind==='transit'?3.5:3,lineW(it)*z);
   ctx.lineJoin='round';ctx.lineCap=c2?'butt':'round';tracePoly(ctx,pts);ctx.strokeStyle=c1;ctx.lineWidth=lw;
   if(util)ctx.setLineDash([8,5]);ctx.stroke();ctx.setLineDash([]);
   if(c2){const dl=Math.max(6,lw*.9);ctx.setLineDash([dl,dl]);ctx.strokeStyle=c2;ctx.stroke();ctx.setLineDash([])}
@@ -591,11 +604,13 @@ function renderPlan(){
  for(let m=step;m<st.S.mapD;m+=step){const [,sy]=w2s(0,m);px.fillRect(x0-4,sy,4,1)}
  st.labRects=[];
  for(const it of drawOrder()){
-  const v=visLayer(layerOf(it));const a=(v?1:(st.S.ghost?.13:0))*(it.done?.45:1)*(it.hidden?.3:1);if(!a)continue;
+  const v=visLayer(layerOf(it));const a=(v?1:(st.S.ghost?.13:0))*(it.done?.45:1)*(it.hidden?.3:1)*(st.uview&&!isUtil(it)&&it.kind!=='poolheat'?.3:1);if(!a)continue;
   drawItem(px,it,a,w2s,cam.z,st.S.labels&&v);if(it.done&&v)doneMark(px,it,w2s,cam.z);
  }
  drawOverlaps(px,w2s,it=>visLayer(layerOf(it)));
  px.globalAlpha=1;
+ if(st.uview)drawUtilOverlay(px,w2s);
+ drawReach(px,w2s);
  if(st.S.bbGrid!==0||st.pickArea)drawBBGrid(px,w2s,cam.z,st.pickArea&&drag&&drag.type==='area'?areaFrom(drag.a,drag.b):null);
  if(st.S.dims){drawDims(px,w2s,cam.z,it=>visLayer(layerOf(it)));for(const it of drawOrder())if(it.kind==='measure'&&visLayer(layerOf(it)))drawMeasure(px,linePts(it),w2s,it)}
  // markers from review
@@ -961,7 +976,8 @@ $('#bUndo').onclick=doUndo;$('#bRedo').onclick=doRedo;
 function buildLayers(){
  const L=[['all','All'],...(st.S.sky?[['sky','Sky']]:[]),['surface','Surface'],...(st.S.underground?[['underground','Under']]:[])];
  if(!L.some(l=>l[0]===st.view))st.view='all';
- $('#layerGrp').innerHTML=L.map(([v,t])=>`<button data-view="${v}" class="${st.view===v?'on':''}">${t}</button>`).join('');
+ $('#layerGrp').innerHTML=L.map(([v,t])=>`<button data-view="${v}" class="${st.view===v?'on':''}">${t}</button>`).join('')+(F('util')?`<button data-uview="1" class="uv ${st.uview?'on':''}" title="Show power and water: what each distributor and filter reaches, and what is left out">⚡ Utilities</button>`:'');if(!F('util'))st.uview=false;
+ $$('[data-uview]').forEach(b=>b.onclick=()=>{st.uview=!st.uview;buildLayers();render();if(st.uview){const u=utilStats();toast(u.used?`Power: ${u.used} needed · ${u.made} made. Select a distributor or filter to see its reach.`:'Select a distributor or water filter to see its reach')}});
  $$('[data-view]').forEach(b=>b.onclick=()=>{st.view=b.dataset.view;st.place=st.view==='all'?'surface':st.view;buildLayers();render()});
 }
 $$('[data-mode]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.mode;$$('[data-mode]').forEach(x=>x.classList.toggle('on',x===b));$('#stage').className=st.mode==='3d'?'m3d':st.mode==='split'?'msplit':'';requestAnimationFrame(render)});
@@ -1008,15 +1024,213 @@ function ridePicker(convertId){
  $('#rpQ').oninput=draw;draw();setTimeout(()=>$('#rpQ').focus(),30)}
 function buildPalette(){
  const P=isSimple()?PAL_SIMPLE:PAL_DETAIL;
- const ok=([k,s])=>{if(st.S.focus==='water'&&k==='ride'&&!['dark_ride','transport','flat_gentle'].includes(s))return false;return true};
- $('#pal').innerHTML=`<div class="shapeSeg" role="group" aria-label="How rides and areas are placed"><button data-shape="box" class="${st.shape==='box'?'on':''}">▭ Box</button><button data-shape="draw" class="${st.shape==='draw'?'on':''}">✎ Draw</button></div>`+P.map(([g,list,more])=>{const B=L=>L.filter(ok).map(([k,s,l,o])=>`<button class="tool" data-t="place:${k}:${s}" data-w="${o?.w||''}" title="${esc(l||KINDS[k].subs[s].label)}">${swatch(k)}<span>${esc(l||KINDS[k].subs[s].label)}</span></button>`).join('');return`<h4>${g}</h4>`+B(list)+(more?`<button class="tool moreT" id="bMoreRides"><i class="sw" style="border:0">▸</i><span>Pick a ride type… <small>(coasters, flat rides, flumes, transport, entertainment)</small></span></button>`:'')}).join('');
+ const ok=([k,s])=>{if(st.S.focus==='water'&&k==='ride'&&!['dark_ride','transport','flat_gentle'].includes(s))return false;return featOn(k,s)};
+ $('#pal').innerHTML=`<div class="shapeSeg" role="group" aria-label="How rides and areas are placed"><button data-shape="box" class="${st.shape==='box'?'on':''}">▭ Box</button><button data-shape="draw" class="${st.shape==='draw'?'on':''}">✎ Draw</button></div>`+P.filter(([g,list,more,ex])=>more||list.some(([k,b])=>featOn(k,b))).map(([g,list,more,ex])=>{const B=L=>L.filter(ok).map(([k,s,l,o])=>`<button class="tool" data-t="place:${k}:${s}" data-w="${o?.w||''}" title="${esc(l||KINDS[k].subs[s].label)}">${swatch(k)}<span>${esc(l||KINDS[k].subs[s].label)}</span></button>`).join('');return`<h4>${g}</h4>`+B(list)+(ex==='util'?utilPalExtra():'')+(more?`<button class="tool moreT" id="bMoreRides"><i class="sw" style="border:0">▸</i><span>Pick a ride type… <small>(coasters, flat rides, flumes, transport, entertainment)</small></span></button>`:'')}).join('');
  $('#pal').insertAdjacentHTML('beforeend','<h4>Shape the ground</h4>'+[['raise','Raise ground / hill'],['lower','Lower ground / dig hole'],['flatten','Flatten'],['smooth','Smooth']].map(([m,l])=>`<button class="tool" data-t="terrain:${m}" data-w="" title="${l}"><i class="sw" style="border-color:#a86a2c;background:${m==='lower'?'#4a3426':m==='raise'?'#c9965a':'#d9c3a0'}"></i><span>${l}</span></button>`).join(''));
  $$('[data-shape]').forEach(b=>b.onclick=()=>{st.shape=b.dataset.shape;$$('[data-shape]').forEach(x=>x.classList.toggle('on',x===b));if(st.draft&&st.draft.area){st.draft=null;$('#draftbar').classList.remove('show')}hud();render();toast(st.shape==='draw'?'Draw mode: pick a ride or area, then click each corner on the map':'Box mode: click to drop, drag to size')});
  if($('#bMoreRides'))$('#bMoreRides').onclick=()=>ridePicker();
+ if($('#bGenU'))$('#bGenU').onclick=()=>genUtilities();
+ if($('#cUtilLn'))$('#cUtilLn').onchange=e=>{st.S.utilLines=e.target.checked?1:0;save();buildPalette();render()};
  $$('#pal .tool[data-t]').forEach(b=>b.onclick=()=>{const t=b.dataset.t;if(t==='place:ride:custom'&&st.shape!=='draw'){st.shape='draw';$$('[data-shape]').forEach(x=>x.classList.toggle('on',x.dataset.shape==='draw'));toast('Custom ride: click each corner of your ride on the map, then click the first corner to close it')}if(st.tool===t&&(st.toolOpt?.w||'')===b.dataset.w){setTool('select');return}setTool(t,b.dataset.w?{w:b.dataset.w}:null)});
  const items=[];for(const [,list] of P)for(const [k,s,l] of list){if(items.some(x=>x[0]===k))continue;items.push([k,l||KINDS[k].label])}
  $('#legend').innerHTML='<b>Legend</b>'+items.map(([k,l])=>`<div>${swatch(k)}${esc(isSimple()?l:KINDS[k].label)}</div>`).join('');
 }
+
+// Your setup (skill, detail, features and related answers) is remembered for every new plan on this device.
+const PREF_KEYS=['level','dlvl','f','autoUtil','utilUG','sun','security','help','live','suggest','detail','curved','units','labels','ghost','underground','sky','collision'];
+const loadPrefs=()=>{try{return JSON.parse(localStorage.getItem('parkplot.prefs')||'null')}catch(e){return null}};
+const savePrefs=S=>{try{const o={};for(const k of PREF_KEYS)if(S[k]!==undefined)o[k]=S[k];localStorage.setItem('parkplot.prefs',JSON.stringify(o))}catch(e){}};
+
+// ---------- features: everything past the basics is a switch ----------
+const FEAT=[['util','Utilities: power & water','Generators, distributors, water pumps and filters, with power totals and a ⚡ Utilities view.'],
+ ['spacing','Walkway spacing checks','Says where the next restroom, food, drink, bench or shop should go along your walkways.'],
+ ['poolx','Pool extras','Changing rooms, body dryers, pool heaters and lifeguards.'],
+ ['pathItems','Path items','Trash cans, benches, lamps and heaters along walkways.'],
+ ['staff','Staff & services','Staff buildings, first aid, info, and how many staff to hire.'],
+ ['stats','Ride ratings & reputation','Excitement, fear, nausea and star estimates.'],
+ ['tips','Live tips & suggestions','Tips while you plan. The final check still runs when you press Done.'],
+ ['protips','💡 Pro tips','Tricks from experienced players, shown when they fit your plan.']];
+// Pro tips: [id, when it applies, title, how]. Add more as Steve finds them.
+const PROTIPS=[['sink',()=>F('util')&&st.items.some(i=>(i.kind==='power'&&i.sub==='distributor')||(i.kind==='plumbing'&&i.sub==='pump')),'Sink your distributors and pumps.','Build them on the surface and connect their lines first. Then select one, hold Shift and drag it down into the ground. Staff never need to reach them, and guests can\'t see them.']];
+// skill level decides how much Park Plot helps; detail decides how many kinds of things you plan with
+const flagsFor=(lv,dl)=>{const help=lv!=='pro'?1:0,hi=dl==='high'?1:0;return{util:hi,spacing:help,poolx:hi,pathItems:hi,staff:hi,stats:help,tips:help,protips:1}};
+const LEVELS={pro:flagsFor('pro','low'),mid:flagsFor('mid','low'),new:flagsFor('new','low')};
+const F=k=>{const f=st.S.f;return !f||f[k]!==0};  // plans saved before switches existed keep everything on
+function featOf(k,b){if(k==='power'||k==='plumbing'||k==='powerline'||k==='pipe')return'util';if(k==='poolheat')return'poolx';
+ if(k==='guest'&&(b==='changing'||b==='dryer'))return'poolx';if(k==='staff'&&b==='lifeguard')return'poolx';if(k==='staff')return'staff';
+ if(k==='guest'&&(b==='firstaid'||b==='info'))return'staff';if(k==='pathitem')return b==='camera'?'security':'pathItems';if(k==='staffpath')return'staffpath';return null}
+const featOn=(k,b)=>{const f=featOf(k,b);return !f||(f==='security'?!!st.S.security:f==='staffpath'?F('util')||F('staff'):F(f))};
+
+// ---------- utilities: power & water ----------
+// Numbers marked 'est' are Park Plot estimates. 'game' = checked in Planet Coaster 2. 'guide' = from player guides.
+const UDEF={gen:120,solarS:80,solarL:300,gameExtra:15,cS:25,cM:60,cL:100,cXL:150,custom:100,coasterBP:60,flatS:15,flatM:25,flatL:40,transport:30,shop:5,restaurant:15,restroom:5,facility:5,staff:5,arcade:10,arcgame:1,heater:2,pump:10,filter:5,distR:40,filterR:40,heaterPer:150,pumpPer:500,headroom:0,wcGap:200,foodGap:150,drinkGap:150,seatGap:100,shopGap:300,camGap:25,poolPer:2500,dryer:2,tower:20,well:20};
+const UMETA=[['gen','Generator: power made','power','guide'],['solarS','Small solar panel: power made','power','guide'],['solarL','Large solar panel: power made','power','guide'],
+ ['gameExtra','Extra added to the game\'s ride numbers (power changes with ride settings)','%','rule'],['cS','Custom coaster: small (under 1,500 m²)','power','rule'],['cM','Custom coaster: medium (1,500–4,000 m²)','power','rule'],['cL','Custom coaster: large (4,000–9,000 m²)','power','rule'],['cXL','Custom coaster: massive (9,000 m² and up)','power','rule'],['custom','Custom flume or water ride','power','rule'],['coasterBP','Coaster from the game list (only if its real number is missing)','power','est'],
+ ['flatS','Small flat ride','power','est'],['flatM','Medium flat ride','power','est'],['flatL','Large flat ride or dark ride','power','est'],['transport','Transport ride station','power','est'],
+ ['shop','Food, drink or gift stall','power','est'],['restaurant','Restaurant','power','est'],['restroom','Restrooms or changing rooms','power','est'],['facility','First aid or info / ATM','power','est'],['staff','Staff building','power','est'],['arcade','Arcade building','power','est'],['arcgame','Arcade game','power','est'],
+ ['heater','Pool heater','power','game'],['pump','Water pump','power','est'],['filter','Water filter','power','est'],
+ ['distR','Distributor reach','m','est'],['filterR','Water filter reach','m','est'],['heaterPer','Pool area per heater','m²','est'],['pumpPer','Pool area per water pump','m²','est'],['headroom','Extra power on top of everything','%','rule'],['wcGap','Most walkway distance between restrooms','ft','rule'],['foodGap','Most walkway distance between food stalls or restaurants','ft','rule'],['drinkGap','Most walkway distance between drinks stalls or restaurants','ft','rule'],['seatGap','Most walkway distance between benches or seating','ft','est'],['shopGap','Most walkway distance between gift shops','ft','est'],['camGap','Most walkway distance between security cameras (Security on)','ft','rule'],['poolPer','Pool area for each changing room, body dryer and lifeguard','ft²','rule'],['dryer','Body dryer','power','est'],['tower','Water tower','power','est'],['well','Underground well','power','est']];
+const GAME_POWER={"Twisted Arc":3,"Snooker":21,"Minder":33,"Tidal Roll":14,"Spinster":27,"Skruvad":21,"Roll Cage":20,"Splintery":12,"Dragon Trip":22,"Top Deck":6,"Alpine Thunder":29,"Loco Lobo":32,"Side Spin":22,"Perseus":70,"Beast Hunter":40,"Mountain Descent":29,"Animal":19,"Dazer":66,"Beam Rider":50,"Precipice":66,"Tide Breaker":19,"Vanguard":84,"DV1":39,"Conlan":34,"The Deep":20,"Twin Loops":40,"Excavator":30,"Flight Of The Condor":96,"Brink":32,"Groundswell":27,"The Sandworm":43,"The Gulpee Giant One":37,"Spiraliser":42,"Revenant":31,"GreenVolt":12,"Glider":229,"Inverter":21,"Artemis":62,"Starline Looper":50,"Tidal Bore":49,"Soarer":77,"Nozedyve":35,"High G Racer":22,"Nerodia":33,"The Driller":74,"Atomino":159,"Ascent":50,"Ultimate Speedway":10,"Drag Strip":57,"Backfire":40}; // coaster power from the game, read out by Steve 2026-12-13
+let U={...UDEF};try{Object.assign(U,JSON.parse(localStorage.getItem('parkplot.util')||'{}'))}catch(e){}
+const saveU=()=>{try{localStorage.setItem('parkplot.util',JSON.stringify(U))}catch(e){}};
+const isUtil=it=>it.kind==='power'||it.kind==='plumbing'||it.kind==='powerline'||it.kind==='pipe';
+const hasOv=it=>it.pw!=null&&it.pw!==''&&isFinite(+it.pw);
+function powerNeed(it){const k=it.kind;if(k==='power'||k==='powerline'||k==='pipe')return 0;if(hasOv(it))return +it.pw;
+ if(k==='gameride'){const g=GAME_RIDES[it.sub];if(!g)return U.custom;if(g.cat==='coaster'){const gp=GAME_POWER[g.label];return gp!=null?Math.ceil(gp*(1+U.gameExtra/100)):U.coasterBP}const A=(g.w||20)*(g.d||20);return A<500?U.flatS:A<1200?U.flatM:U.flatL}
+ if(k==='ride'){const b=it.sub;if(b==='coaster_thrill'||b==='coaster_family'||b==='custom'||b==='any'){const A=(it.w||0)*(it.d||0);return A<1500?U.cS:A<4000?U.cM:A<9000?U.cL:U.cXL}if(b==='transport')return U.transport;if(b==='dark_ride')return U.flatL;if(b==='flat_thrill')return U.flatM;return U.flatS}
+ if(k==='waterride')return U.custom;if(k==='station')return U.transport;
+ if(k==='guest'){const b=it.sub;if(b==='seating')return 0;if(b==='restaurant')return U.restaurant;if(b==='restroom'||b==='changing')return U.restroom;if(b==='dryer')return U.dryer;if(b==='food'||b==='drink'||b==='shop')return U.shop;return U.facility}
+ if(k==='staff')return it.sub==='lifeguard'?0:U.staff;if(k==='ent')return U.arcade;if(k==='arcgame')return U.arcgame;if(k==='poolheat')return U.heater;
+ if(k==='plumbing')return it.sub==='filter'?U.filter:it.sub==='tower'?U.tower:it.sub==='well'?U.well:U.pump;return 0}
+function powerMade(it){if(it.kind!=='power'||it.sub==='distributor')return 0;if(hasOv(it))return +it.pw;return it.sub==='solar_s'?U.solarS:it.sub==='solar_l'?U.solarL:U.gen}
+function waterUsers(list){const PS=poolS(),out=[];
+ for(const p of list)if(p.kind==='pool')out.push({x:p.x,y:p.y,r:Math.max(p.w,p.d)/2,area:p.w*p.d,pool:1,name:nameOf(p)});
+ for(const g of poolGroups(list))out.push({x:g.x,y:g.y,r:Math.max(g.w,g.d)/2,area:g.tiles*PS*PS,pool:1,name:'Pool'});
+ for(const f of list)if(f.kind==='waterride'&&f.sub==='slide')out.push({x:f.x,y:f.y,r:Math.max(f.w,f.d)/2,area:0,pool:0,name:nameOf(f),it:f});
+ return out}
+// share of a flume's footprint inside any water filter's reach (the game needs more than 60%)
+function flumeCover(it,filters){if(!filters.length)return 0;const P=itemPoly(it),xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);let n=0,c=0;
+ for(let i=0;i<9;i++)for(let j=0;j<9;j++){const q=[x0+(x1-x0)*(i+.5)/9,y0+(y1-y0)*(j+.5)/9];if(!inPoly(q,P))continue;n++;if(filters.some(f=>dist(center(f),q)<=U.filterR))c++}return n?c/n:0}
+function utilStats(list=st.items){
+ const users=list.filter(i=>(!isUtil(i)||i.kind==='plumbing')&&powerNeed(i)>0);
+ const W=waterUsers(list),poolArea=Math.round(W.reduce((a,p)=>a+p.area,0));
+ const heatHave=list.filter(i=>i.kind==='poolheat').length,heatNeed=!F('poolx')?0:W.filter(p=>p.pool).reduce((a,p)=>a+Math.max(1,Math.ceil(p.area/Math.max(1,U.heaterPer))),0),heatPlan=Math.max(0,heatNeed-heatHave);
+ const used=Math.round(users.reduce((a,i)=>a+powerNeed(i),0)+heatPlan*U.heater);
+ const makers=list.filter(i=>i.kind==='power'&&i.sub!=='distributor'),made=Math.round(makers.reduce((a,i)=>a+powerMade(i),0));
+ const dists=list.filter(i=>i.kind==='power'&&i.sub==='distributor');
+ const uncovered=dists.length?users.filter(u=>!dists.some(d=>dist(center(d),center(u))<=U.distR+Math.max(u.w||0,u.d||0)/2)):[];
+ const pumps=list.filter(i=>i.kind==='plumbing'&&i.sub!=='filter'),filters=list.filter(i=>i.kind==='plumbing'&&i.sub==='filter');
+ const pumpNeed=W.length?Math.max(1,Math.ceil(poolArea/Math.max(1,U.pumpPer))):0;
+ const dry=W.filter(p=>p.it?flumeCover(p.it,filters)<.6:!filters.some(f=>dist(center(f),[p.x,p.y])<=U.filterR+p.r));
+ const want=Math.ceil(used*(1+U.headroom/100));
+ return{users,used,made,want,makers,dists,uncovered,W,poolArea,heatHave,heatNeed,heatPlan,pumps,filters,pumpNeed,dry}}
+// Walkway spacing: no spot on a walkway should be further than half the allowed gap from the nearest one.
+const gridSq=q=>{const {w,d}=bb();return rowName(Math.max(0,Math.floor(q[1]/d)))+(Math.max(0,Math.floor(q[0]/w))+1)};
+const SPACE=[
+ ['wc','restroom','Restrooms',i=>i.kind==='guest'&&i.sub==='restroom','wcGap','restroom'],
+ ['food','food stall or restaurant','Food stalls',i=>i.kind==='guest'&&(i.sub==='food'||i.sub==='restaurant'),'foodGap','food'],
+ ['drink','drinks stall or restaurant','Drinks stalls',i=>i.kind==='guest'&&(i.sub==='drink'||i.sub==='restaurant'),'drinkGap','drink'],
+ ['seat','bench or seating area','Benches and seating',i=>(i.kind==='guest'&&(i.sub==='seating'||i.sub==='restaurant'))||(i.kind==='pathitem'&&i.sub==='bench'),'seatGap','seating'],
+ ['shop','gift shop','Gift shops',i=>i.kind==='guest'&&i.sub==='shop','shopGap','shop'],
+ ['cam','security camera','Security cameras',i=>i.kind==='pathitem'&&i.sub==='camera','camGap',null]];
+let gapMemo=null;
+function gapCheck(list,match,gapFt){const P=list.filter(i=>(i.kind==='path'||i.kind==='highway')&&layerOf(i)==='surface'),have=list.filter(match).map(center);
+ if(!P.length||!(gapFt>0))return null;const half=gapFt/3.2808/2,step=Math.min(5,Math.max(1.5,half/3)),pts=[];
+ for(const p of P){const L=linePts(p);for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1],n=Math.max(1,Math.round(dist(a,b)/step));for(let k=0;k<=n;k++)pts.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}}
+ let far=pts.filter(q=>!have.some(c=>dist(c,q)<=half));if(far.length*step*3.2808<10)return null;const farFt=Math.round(far.length*step*3.2808/10)*10,spots=[],reach=half*.8;
+ for(let g=0;g<40&&far.length;g++){const cand=far.length>300?far.filter((_,i)=>i%Math.ceil(far.length/300)===0):far;let best=cand[0],bn=-1;for(const q of cand){let n=0;for(const o of far)if(dist(o,q)<=reach)n++;if(n>bn){bn=n;best=q}}spots.push(best);far=far.filter(o=>dist(o,best)>reach)}
+ const more=far.length?Math.ceil(far.length*step/(2*reach)):0;
+ return{farFt,spots,names:spots.map(gridSq),need:spots.length+more}}
+function wcSpacing(list=st.items){return gapCheck(list,SPACE[0][3],U.wcGap)}
+function spacingAll(){if(gapMemo)return gapMemo;return gapMemo=SPACE.filter(x=>x[0]!=='cam'||st.S.security).map(x=>({x,r:gapCheck(st.items,x[3],U[x[4]])})).filter(o=>o.r)}
+// Pools: changing rooms and body dryers nearby, one of each per pool area (Steve's rule: 50 ft x 50 ft).
+function poolNeeds(list=st.items){const W=waterUsers(list).filter(p=>p.pool),near=(sub,p)=>list.filter(i=>i.kind==='guest'&&i.sub===sub&&dist(center(i),[p.x,p.y])<=p.r+60).length;
+ return W.map(p=>{const n=Math.max(1,Math.ceil(p.area*10.7639/Math.max(1,U.poolPer)));return{p,n,ch:near('changing',p),dr:near('dryer',p),gs:near('info',p),shade:list.filter(i=>i.kind==='scenery'&&i.sub==='shade'&&dist(center(i),[p.x,p.y])<=p.r+40).length,lg:list.filter(i=>i.kind==='staff'&&i.sub==='lifeguard'&&dist(center(i),[p.x,p.y])<=p.r+40).length}})}
+// Staff to hire: Park Plot estimates from park size, rides, pools and utilities.
+function staffPlan(){const I=st.items,G=st.S.guests,u=utilStats(),rides=I.filter(i=>KINDS[i.kind].ride&&i.kind!=='transit'),pathFt=Math.round(I.filter(i=>(i.kind==='path'||i.kind==='highway')).reduce((a,p)=>a+plen(linePts(p)),0)*3.2808);
+ const pools=poolNeeds(),shops=I.filter(i=>i.kind==='guest'&&['food','drink','shop','restaurant'].includes(i.sub)).length,gens=u.makers.length,wt=u.pumps.length+u.filters.length;
+ const out=[['Mechanics',Math.max(rides.length||gens?1:0,Math.ceil(rides.length/4)+Math.ceil(gens/6)),`${rides.length} rides${gens?`, ${gens} generators`:''}`],
+  ['Engineers',wt?Math.max(1,Math.ceil(wt/4)):0,`${wt} water pumps and filters`],
+  ['Janitors',pathFt?Math.max(1,Math.ceil(pathFt/500)):0,`${pathFt.toLocaleString()} ft of walkway`],
+  ['Lifeguards',pools.reduce((a,x)=>a+x.n,0),`${pools.length} pool${pools.length===1?'':'s'}`],
+  ['Entertainers',rides.length?Math.max(1,Math.ceil(G/1000)):0,`${G.toLocaleString()} guests`],
+  ['Vendors',shops,`${shops} shops and restaurants`]];
+ if(st.S.security)out.push(['Security guards',Math.max(1,Math.ceil(G/800)),`${G.toLocaleString()} guests`]);
+ return out.filter(x=>x[1]>0)}
+function staffHTML(){if(!F('staff'))return'';const L=staffPlan();if(!L.length)return'';return`<h3>Staff to hire<span class="est">EST.</span></h3><table class="rides"><tr><th>Staff</th><th>Hire</th><th>Based on</th></tr>${L.map(([r,n,w])=>`<tr><td>${esc(r)}</td><td><b>${n}</b></td><td>${esc(w)}</td></tr>`).join('')}</table><p class="note">A starting point, worked out from your plan. Watch staff happiness in game and adjust.</p>`}
+function utilChecks(add){const S=st.S,u=utilStats(),sim=isSimple()||!F('util'),gN=n=>`${n} generator${n>1?'s':''}`;const U_=F('util');
+ if(U_&&u.used>0&&!u.makers.length)add(u.used>60?'high':'med',`No power planned. Your park needs about ${u.used} power.`,`Add ${gN(Math.max(1,Math.ceil(u.want/U.gen)))}, or click ⚡ Generate utilities for me (top of the list on the left).`);
+ else if(U_&&u.makers.length&&u.made<u.used)add('high',`Not enough power: needs about ${u.used}, makes ${u.made}.`,`Add ${gN(Math.max(1,Math.ceil((u.used-u.made)/U.gen)))}, or click ⚡ Generate utilities for me.`);
+ if(!sim){
+  if(u.makers.length&&!u.dists.length&&u.used>0)add('med','No power distributors.','Rides and shops only get power inside a distributor\'s reach. Add distributors next to them, or click ⚡ Generate utilities for me.');
+  if(u.uncovered.length)add('med',`${u.uncovered.length} thing${u.uncovered.length>1?'s are':' is'} out of power reach.`,`Add a distributor near “${nameOf(u.uncovered[0])}”. Turn on ⚡ Utilities (top bar) to see every distributor's reach.`,center(u.uncovered[0]));
+  if(u.W.length&&!u.pumps.length)add('med','Pools or slides, but no water pump.',`Add about ${u.pumpNeed} water pump${u.pumpNeed>1?'s':''} and a water filter. Pumps need power too.`);
+  {const dp=u.dry.filter(p=>!p.it),df=u.dry.filter(p=>p.it);if(dp.length)add('med',`${dp.length} pool${dp.length>1?'s are':' is'} out of water filter reach.`,'Add a water filter near it.',[dp[0].x,dp[0].y]);
+   if(df.length)add('med',`Less than 60% of the flume “${df[0].name}” is inside a water filter's reach${df.length>1?` (and ${df.length-1} more)`:''}.`,'Flumes need more than 60% of their length inside a filter\'s reach. Add a filter near the middle of the flume.',[df[0].x,df[0].y])}
+  if(F('poolx')&&u.heatHave<u.heatNeed)add('low',`Your pools could use about ${u.heatNeed} pool heater${u.heatNeed>1?'s':''} (you have ${u.heatHave}).`,`Pool heaters are in Pool extras in the game and use ${U.heater} power each. They're already counted in your power total.`,null,true);
+ }
+ for(const {x,r} of spacingAll().filter(o=>o.x[0]==='cam'||F('spacing'))){const n=r.names,more=n.length>1?` Then ${n.slice(1,5).join(', ')}${n.length>5?' and more':''}.`:'';add(x[0]==='wc'||x[0]==='food'||x[0]==='drink'?'med':'low',`${x[2]} are too far apart: about ${r.farFt.toLocaleString()} ft of walkway is more than ${Math.round(U[x[4]]/2)} ft from one.`,`Best spot for the next ${x[1]}: grid square ${n[0]}, beside the path.${more} About ${r.need} more would cover every walkway.`,r.spots[0],true)}
+ if(F('poolx'))for(const q of poolNeeds()){const sq=gridSq([q.p.x,q.p.y]);
+  if(q.ch<q.n)add('low',`Pool at ${sq} needs ${q.n} changing room${q.n>1?'s':''} nearby (has ${q.ch}).`,`One changing room for every ${U.poolPer.toLocaleString()} ft² of pool. Guests must change before they can swim.`,[q.p.x,q.p.y],true);
+  if(q.dr<q.n)add('low',`Pool at ${sq} needs ${q.n} body dryer${q.n>1?'s':''} nearby (has ${q.dr}).`,`One body dryer for every ${U.poolPer.toLocaleString()} ft² of pool.`,[q.p.x,q.p.y],true);
+  if(S.sun&&!q.gs)add('low',`No Guest Services near the pool at ${sq}.`,'Guests buy sun protection there. Put one within about 200 ft of the pool.',[q.p.x,q.p.y],true);
+  if(S.sun&&!q.shade)add('low',`No shade near the pool at ${sq}.`,'Add Shade / shelter (Scenery) beside the pool so guests can get out of the sun.',[q.p.x,q.p.y],true)}
+ if(S.security&&st.items.some(i=>i.kind==='path'||i.kind==='highway')&&!st.items.some(i=>i.kind==='staff'&&i.sub==='security'))add('low','No security office.','Security guards need a security office. Add one near the middle of the park.',null,true);
+ if(U_){const SP=st.items.filter(i=>i.kind==='staffpath'),mach=st.items.filter(i=>(i.kind==='power'&&i.sub!=='distributor')||(i.kind==='plumbing'&&(i.sub==='tower'||i.sub==='well')));
+  const cut=mach.filter(m=>!SP.some(p=>dLine([m.x,m.y],linePts(p))<=Math.max(m.w,m.d)/2+lineW(p)/2+3));
+  if(cut.length)add('low',`${cut.length} utility building${cut.length>1?'s are':' is'} not connected to a staff path.`,`Staff need a staff path to reach generators, solar panels, wells and water towers. First one: ${nameOf(cut[0])} at grid square ${gridSq([cut[0].x,cut[0].y])}. Staff path is the yellow-and-red line under Paths.`,[cut[0].x,cut[0].y],true)}
+ const seen=st.items.filter(i=>((i.kind==='power'&&i.sub!=='distributor')||i.kind==='plumbing')&&layerOf(i)==='surface');
+ if(U_&&seen.length)add('low','🔥 HOT TIP: hide your utilities underground.',S.underground?'Generators, pumps and filters pull down your scenery rating when guests can see them. Put them on the Under layer (or set Hide utilities underground to Yes and click ⚡ Generate utilities). Generators and solar panels still need a staff path so mechanics can reach them.':'Generators, pumps and filters pull down your scenery rating when guests can see them. Turn on Underground in Project settings and put them there, or hide them behind buildings.',center(seen[0]),true)}
+function utilStatsHTML(){if(!F('util'))return'';const u=utilStats();if(!u.used&&!u.made)return'';const pct=u.used?Math.min(100,Math.round(u.made/u.used*100)):100;
+ return`<h3>Power &amp; water<span class="est">EST.</span></h3>${barRow('Power covered',pct)}<div class="note">⚡ About ${u.used} power needed · ${u.made} made${u.W.length?` · 💧 ${u.pumps.length} of ${u.pumpNeed} pumps · ${u.filters.length} filter${u.filters.length===1?'':'s'} · 🔥 ${u.heatHave} of ${u.heatNeed} pool heaters`:''}. Change the numbers in Menu → ⚡ Utility &amp; planning numbers.</div>`}
+function utilPalExtra(){const tl=(k,b)=>`<button class="tool" data-t="place:${k}:${b}" data-w="" title="${esc(KINDS[k].subs[b].label)}">${swatch(k)}<span>${esc(KINDS[k].subs[b].label)}</span></button>`;
+ return`<button class="tool genU" id="bGenU" title="Places generators, distributors, water pumps and filters where your park needs them${st.S.underground?', underground so guests don\'t see them':''}"><i class="sw" style="border:0;background:none;font-style:normal;text-align:center">⚡</i><span>Generate utilities for me</span></button>`+(st.S.utilLines?tl('powerline','line')+tl('pipe','line'):'')+`<label class="utilLn"><input type="checkbox" id="cUtilLn" ${st.S.utilLines?'checked':''}> Show cables &amp; pipes</label>`}
+function drawReach(ctx,T){const sel=st.items.find(i=>i.id===st.sel),ring=(c,r,fill,stroke)=>{const p=T(c[0],c[1]),q=T(c[0]+r,c[1]),R=Math.abs(q[0]-p[0]);ctx.save();ctx.globalAlpha=1;ctx.beginPath();ctx.arc(p[0],p[1],R,0,7);ctx.fillStyle=fill;ctx.fill();ctx.setLineDash([6,5]);ctx.strokeStyle=stroke;ctx.lineWidth=2;ctx.stroke();ctx.setLineDash([]);ctx.restore()};
+ const pw=['rgba(170,255,40,.12)','rgba(170,255,40,.95)'],wa=['rgba(0,240,220,.12)','rgba(0,240,220,.95)'];
+ if(sel&&sel.kind==='power'&&sel.sub==='distributor')ring([sel.x,sel.y],U.distR,...pw);
+ if(sel&&sel.kind==='plumbing'&&sel.sub==='filter')ring([sel.x,sel.y],U.filterR,...wa);
+ if(st.ptr&&st.tool==='place:power:distributor')ring(st.ptr,U.distR,...pw);
+ if(st.ptr&&st.tool==='place:plumbing:filter')ring(st.ptr,U.filterR,...wa)}
+function drawUtilOverlay(ctx,T){const u=utilStats();ctx.save();ctx.globalAlpha=1;
+ const ring=(c,r,fill,stroke)=>{const p=T(c[0],c[1]),q=T(c[0]+r,c[1]),R=Math.abs(q[0]-p[0]);ctx.beginPath();ctx.arc(p[0],p[1],R,0,7);ctx.fillStyle=fill;ctx.fill();ctx.setLineDash([6,5]);ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke();ctx.setLineDash([])};
+  
+ for(const it of u.uncovered){const c=T(...center(it));ctx.beginPath();ctx.arc(c[0],c[1],11,0,7);ctx.strokeStyle='#ff4d4d';ctx.lineWidth=2.5;ctx.stroke()}
+ for(const p of u.dry){const c=T(p.x,p.y);ctx.beginPath();ctx.arc(c[0],c[1],13,0,7);ctx.strokeStyle='#00f0dc';ctx.lineWidth=2.5;ctx.setLineDash([3,3]);ctx.stroke();ctx.setLineDash([])}
+ const ok=u.made>=u.used,txt=`⚡ Power: about ${u.used} needed · ${u.made} made${u.W.length?`    💧 Pumps ${u.pumps.length}/${u.pumpNeed} · Filters ${u.filters.length}`:''}${u.uncovered.length?`    ⭕ ${u.uncovered.length} out of reach`:''}`;
+ ctx.font='700 13px "Noto Sans",system-ui,sans-serif';const tw=ctx.measureText(txt).width+22;ctx.fillStyle=ok?'rgba(20,83,45,.93)':'rgba(150,25,25,.93)';const bx=Math.max(12,PW-tw-12),by=PH-46;ctx.beginPath();ctx.roundRect?ctx.roundRect(bx,by,tw,30,9):ctx.rect(bx,by,tw,30);ctx.fill();ctx.fillStyle='#fff';ctx.textBaseline='middle';ctx.textAlign='left';ctx.fillText(txt,bx+11,by+15.5);ctx.restore()}
+// Place utilities where the park needs them: distributors cover every powered thing, filters cover every pool,
+// generators and pumps sit together (short cables = cheaper), underground when the plan has an underground layer.
+function genUtilities(list,opts={}){
+ const own=!list;list=list||st.items;const before=own?snap():null;
+ for(let i=list.length-1;i>=0;i--)if(list[i].autoU)list.splice(i,1);
+ const ug=!!st.S.underground&&st.S.utilUG!==0,W=st.S.mapW,D=st.S.mapD,B=st.S.bound;
+ const mkU=(kind,sub,x,y,name)=>{const b=KINDS[kind].subs[sub];return{id:uid(),kind,sub,x,y,w:b.w,d:b.d,rot:0,z:ug?-(b.h+4):0,h:b.h,name,autoU:1}};
+ const paths=list.filter(i=>PATHK.has(i.kind)&&layerOf(i)==='surface');
+ const solid=list.filter(i=>!KINDS[i.kind].line&&!['attraction','forest','scenery','mountain','measure'].includes(i.kind));
+ const free=it=>{const ex=Math.max(it.w,it.d)/2;if(it.x-ex<2||it.y-ex<2||it.x+ex>W-2||it.y+ex>D-2)return false;if(B&&B.length>2&&!inPoly([it.x,it.y],B))return false;
+  const P=itemPoly(it);for(const o of solid)if(zOver(it,o)&&sat(P,itemPoly({...o,w:(o.w||0)+3,d:(o.d||0)+3})))return false;
+  if(!ug)for(const p of paths)if(dLine([it.x,it.y],linePts(p))<lineW(p)/2+ex+(it.sub==='distributor'?1:6))return false;return true};
+ const place=(kind,sub,x,y,name)=>{const it=mkU(kind,sub,x,y,name);for(let r=0;r<=45;r++){const n=r?Math.max(8,r*4):1;for(let k=0;k<n;k++){const a=k/n*Math.PI*2;it.x=x+Math.cos(a)*r*4;it.y=y+Math.sin(a)*r*4;if(free(it)){list.push(it);solid.push(it);return it}}}return null};
+ const cen=a=>a.length?[a.reduce((s,o)=>s+o[0],0)/a.length,a.reduce((s,o)=>s+o[1],0)/a.length]:null;
+ // water first: filters cover pools and slides, pumps sit next to the filters
+ const Wt=waterUsers(list),filters=[],pumps=[];let wt=Wt.map(p=>({c:[p.x,p.y],r:p.r})),g=0;
+ while(wt.length&&g++<40){const b0=wt[0],grp=wt.filter(o=>dist(o.c,b0.c)<=U.filterR*1.2),c=cen(grp.map(o=>o.c));const f=place('plumbing','filter',c[0],c[1],'Water filter');if(!f)break;filters.push(f);const n0=wt.length;wt=wt.filter(o=>dist(o.c,[f.x,f.y])>U.filterR+o.r);if(wt.length===n0)wt.shift()}
+ for(const p of Wt)if(p.it&&flumeCover(p.it,filters)<.6){const f=place('plumbing','filter',p.x,p.y,'Water filter');if(f)filters.push(f)}
+ const poolArea=Wt.reduce((a,p)=>a+p.area,0),nPump=Wt.length?Math.max(1,Math.ceil(poolArea/Math.max(1,U.pumpPer))):0;
+ const fc=cen(filters.map(f=>[f.x,f.y]))||cen(Wt.map(p=>[p.x,p.y]));for(let i=0;i<nPump;i++){const p=place('plumbing','pump',fc[0]+6,fc[1]+6,'Water pump');if(p)pumps.push(p)}
+ // distributors: fewest that reach every powered thing
+ const users=list.filter(i=>(!isUtil(i)||i.kind==='plumbing')&&powerNeed(i)>0&&i.kind!=='poolheat');
+ let todo=users.map(u=>({c:center(u),r:Math.max(u.w||0,u.d||0)/2}));const dists=[],R=U.distR;g=0;
+ while(todo.length&&g++<120){let best=todo[0],bn=-1;for(const t of todo){const n=todo.filter(o=>dist(o.c,t.c)<=R*.85).length;if(n>bn){bn=n;best=t}}
+  const grp=todo.filter(o=>dist(o.c,best.c)<=R*.85),c=cen(grp.map(o=>o.c));const d=place('power','distributor',c[0],c[1],'Distributor');if(!d)break;dists.push(d);
+  const n0=todo.length;todo=todo.filter(o=>dist(o.c,[d.x,d.y])>R+o.r*.5);if(todo.length===n0)todo=todo.filter(o=>o!==best)}
+ // generators: enough power plus headroom, grouped in one yard near the middle of the distributors
+ const us=utilStats(list),mine=list.filter(i=>i.kind==='power'&&i.sub!=='distributor'&&!i.autoU).reduce((a,i)=>a+powerMade(i),0);
+ const nGen=us.want>mine?Math.ceil((us.want-mine)/U.gen):0;
+ const staffC=cen(list.filter(i=>i.kind==='staff').map(i=>[i.x,i.y]));
+ const yc=(!ug&&staffC)||cen(dists.map(d=>[d.x,d.y]))||cen(users.map(center))||[W*.9,D*.1];const gens=[];
+ for(let i=0;i<nGen;i++){const q=place('power','generator',yc[0],yc[1],'Generator');if(q)gens.push(q)}
+ {const walks=list.filter(i=>(i.kind==='path'||i.kind==='highway')&&layerOf(i)==='surface');if(walks.length){const nets=walks.map(w=>linePts(w)),mach=list.filter(i=>i.autoU&&((i.kind==='power'&&i.sub!=='distributor')||(i.kind==='plumbing'&&(i.sub==='tower'||i.sub==='well'))));
+  const near=p=>{let best=null,bd=1e9;for(const L of nets)for(let i=0;i<L.length-1;i++){const a=L[i],b=L[i+1],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy,t=l2?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l2)):0,q=[a[0]+t*dx,a[1]+t*dy],dd=dist(p,q);if(dd<bd){bd=dd;best=q}}return[best,bd]};
+  mach.sort((a,b)=>near([a.x,a.y])[1]-near([b.x,b.y])[1]);
+  for(const m of mach){const [q,dd]=near([m.x,m.y]);if(!q)continue;if(dd>.5){const it={id:uid(),kind:'staffpath',sub:'staff',pts:[q,[m.x,m.y]],width:4,z:m.z<0?m.z:0,h:2,name:'Staff path',autoU:1};list.push(it);nets.push(it.pts)}}}}
+ if(st.S.utilLines){const z=ug?-6:0,hub=gens[0]||list.find(i=>i.kind==='power'&&i.sub!=='distributor');
+  if(hub)for(const d of dists)list.push({id:uid(),kind:'powerline',sub:'line',pts:[[hub.x,hub.y],[d.x,d.y]],width:1,z,h:1,name:'',autoU:1});
+  if(pumps[0])for(const f of filters)list.push({id:uid(),kind:'pipe',sub:'line',pts:[[pumps[0].x,pumps[0].y],[f.x,f.y]],width:1,z,h:1,name:'',autoU:1})}
+ if(!own)return list;
+ pushUndo(before);st.uview=true;buildLayers();commit();const after=utilStats();
+ track('utilities_generated',{gens:gens.length,dists:dists.length,pumps:pumps.length,filters:filters.length,ug:ug?1:0});
+ toast(`⚡ Placed ${gens.length} generator${gens.length===1?'':'s'}, ${dists.length} distributor${dists.length===1?'':'s'}${pumps.length?`, ${pumps.length} pump${pumps.length===1?'':'s'}, ${filters.length} filter${filters.length===1?'':'s'}`:''}${ug?' underground':''}. About ${after.used} power needed, ${after.made} made.`);
+ if(!ug&&st.S.help&&st.S.suggest)setTimeout(()=>toast('Suggestion: put utilities underground (Project settings → Hide utilities underground) for a better scenery rating'),1700);
+ return list}
+function utilModal(){
+ const src={est:'estimate',game:'from the game',guide:'player guide',rule:'your rule'};
+ modal('#mGen',`<h2>⚡ Utility &amp; planning numbers</h2><p class="note">Park Plot uses these to work out your power and water. Anything marked <b>estimate</b> is a best guess. When you check a real number in Planet Coaster 2, type it here and every plan uses it. You can also type the real number into a single ride: select it and use <b>Power used</b>.</p>
+ <div class="scroll"><table class="utab">${UMETA.map(([k,l,un,sr])=>`<tr><td>${esc(l)}</td><td><input type="number" min="0" step="1" data-u="${k}" value="${U[k]}"></td><td>${esc(un)}</td><td><span class="src ${U[k]!==UDEF[k]?'game':sr}">${U[k]!==UDEF[k]?'yours':src[sr]}</span></td></tr>`).join('')}</table></div>
+ <div class="foot"><button class="btn" id="uReset">Reset to Park Plot's numbers</button><button class="btn pri" id="uClose">Done</button></div>`);
+ $$('#mGen [data-u]').forEach(i=>i.onchange=()=>{const v=+i.value;if(isFinite(v)&&v>=0){U[i.dataset.u]=v;saveU();gapMemo=null;renderSide();render()}});
+ $('#uReset').onclick=()=>{U={...UDEF};saveU();gapMemo=null;renderSide();render();utilModal();toast('Back to Park Plot\'s numbers')};
+ $('#uClose').onclick=()=>closeModal('#mGen')}
 
 // ---------- stats ----------
 function efn(it){const s=SUB(it);return{e:it.e??s.e??0,f:it.f??s.f??0,n:it.n??s.n??0}}
@@ -1055,6 +1269,7 @@ function renderStats(){
  const full='★'.repeat(Math.floor(s.stars)),half=s.stars%1>=.5?'½':'';
  el.innerHTML=`<h3>Park reputation<span class="est">EST.</span></h3><div class="stars" aria-label="${s.stars} of 5">${full}${half}<span style="color:var(--line)">${'★'.repeat(5-Math.floor(s.stars)-(half?1:0))}</span> <b style="color:var(--ink);font-size:16px">${s.stars.toFixed(1)}</b></div>
  <div class="note">Avg ride prestige ${s.prestige} / 1000 · ${s.rides.length} of ~${s.t.rides} rides for ${s.G.toLocaleString()} guests</div>
+ ${utilStatsHTML()}${staffHTML()}
  <h3>Ride ratings<span class="est">EST.</span></h3>
  ${barRow('Excitement',s.exc,'hi')}${barRow('Fear',s.fear,'band',s.band)}${barRow('Nausea',s.naus,'lo')}
  <h3>Guest needs met<span class="est">EST.</span></h3>
@@ -1062,13 +1277,15 @@ function renderStats(){
  <div class="note">Fear's grey band is the target for a ${st.S.parkType==='both'?'mixed':st.S.parkType} park.</div>
  ${s.rideInfo.length?`<h3>Ride prestige<span class="est">EST.</span></h3><table class="rides"><tr><th>Ride</th><th>E</th><th>F</th><th>N</th><th>Prestige</th></tr>${s.rideInfo.map(r=>`<tr><td>${esc(nameOf(r.it))}</td><td>${r.e.toFixed(1)}</td><td>${r.f.toFixed(1)}</td><td>${r.n.toFixed(1)}</td><td>${r.prestige}</td></tr>`).join('')}</table>`:''}
  <p class="note">Planning estimates from Park Plot's own formulas — not the game's math. Real numbers come from testing rides in-game.</p>`;
+ if(!F('stats'))el.innerHTML=(utilStatsHTML()+staffHTML())||'<p class="note">More details (ride ratings, power, staff to hire) can be switched on in Menu → Project settings → Features.</p>';
  renderTips();
 }
 function renderTips(){
  const box=$('#tipsBox');if(!box)return;
- if(!st.S.help||!st.S.live){box.innerHTML='';return}
+ const pros=F('protips')?PROTIPS.filter(t=>t[1]()):[],proH=pros.length?`<h3>💡 Pro tips</h3>`+pros.map(t=>`<div class="tip pro">${esc(t[2])}<small>${esc(t[3])}</small></div>`).join(''):'';
+ if(!st.S.help||!st.S.live){box.innerHTML=proH;return}
  const list=analyze(lastStats||computeStats()).filter(x=>!x.sug||st.S.suggest).slice(0,6);
- box.innerHTML=`<h3>Live tips</h3>`+(list.length?list.map((x,i)=>`<div class="tip ${x.sug?'sug':x.sev}" data-i="${i}">${esc(x.text)}<small>${esc(x.fix)}</small></div>`).join(''):'<p class="note">Looking good — no problems spotted.</p>');
+ box.innerHTML=`<h3>Live tips</h3>`+(list.length?list.map((x,i)=>`<div class="tip ${x.sug?'sug':x.sev}" data-i="${i}">${esc(x.text)}<small>${esc(x.fix)}</small></div>`).join(''):'<p class="note">Looking good — no problems spotted.</p>')+proH;
  box.querySelectorAll('.tip').forEach(d=>d.onclick=()=>{const x=list[+d.dataset.i];if(x.at)focusAt(x.at)});
 }
 function focusAt(p){if(st.mode==='3d'){st.mode='plan';$$('[data-mode]').forEach(x=>x.classList.toggle('on',x.dataset.mode==='plan'));$('#stage').className=''}cam.x=p[0];cam.y=p[1];cam.z=Math.max(cam.z,2);st.markers=[{at:p,sev:'high'}];render()}
@@ -1087,22 +1304,19 @@ function analyze(s){
   else{if(n<t)add('med',`Low on ${word}: ${n} of about ${t}.`,`Spread more ${tool} around busy areas.`);if(s.gaps[g])add('med',`Area ${fmt(s.gaps[g].d)} from the nearest ${word.replace(/s$/,'')}.`,`Add ${tool} near this spot (circled).`,s.gaps[g].at)}
  }
  if(!by('guest','shop').length&&s.rides.length>2)add('low','No gift shops.','Shops near the exit add income and luxury.');
- if(!by('guest','firstaid').length&&s.rides.some(r=>efn(r).n>4))add('low','High-nausea rides but no first aid.','Place First aid near your most intense rides.');
- if(I.length>8){
+ if(F('staff')&&!by('guest','firstaid').length&&s.rides.some(r=>efn(r).n>4))add('low','High-nausea rides but no first aid.','Place First aid near your most intense rides.');
+ if(I.length>8&&F('staff')){
   if(!by('staff','staff_room').length)add('med','No staff room.','Staff need a place to rest.');
   if(s.rides.length&&!by('staff','mechanic').length&&!isSimple())add('med','No mechanic workshop.','Mechanics keep rides running.');
   if(!by('staff','janitor').length&&!isSimple())add('low','No janitor closet.','Janitors handle litter and vomit.');
  }
- if(!isSimple()){
-  if((s.rides.length||s.food.length)&&!by('power').length&&!by('powerline').length)add('med','No power utility planned.','Add Power (red) — rides and shops need power.');
-  if((s.pools.length||s.wc.length)&&!by('plumbing').length&&!by('pipe').length)add('med','No plumbing planned.','Add Water treatment (maroon) for pools and restrooms.');
- } else if(s.rides.length&&!by('power').length)add('med','No utilities planned.','Add a Utility box (red).');
+ utilChecks(add);
  if(S.focus==='water'&&!s.pools.length)add('high','Water park with no pools.','Add pools or a wave pool (light blue/white).');
  if(S.focus==='both'&&!s.pools.length)add('low','No pools yet.','Your setup includes water park features — add a pool.');
  if(S.focus!=='coasters'&&!I.some(i=>i.kind==='waterride'))add('med','No water rides.','Add slides, flumes or a lazy river (purple/white).');
- if(s.pools.length&&s.unguarded.length)add('high',`${s.unguarded.length} pool(s) without a lifeguard nearby.`,'Unsafe pools cause panic. Add a Lifeguard station.',[s.unguarded[0].x,s.unguarded[0].y]);
+ if(F('poolx')&&s.pools.length&&s.unguarded.length)add('high',`${s.unguarded.length} pool(s) without a lifeguard nearby.`,'Unsafe pools cause panic. Add a Lifeguard station.',[s.unguarded[0].x,s.unguarded[0].y]);
  for(const g of s.pools.filter(p=>p.group))if(g.deep&&!g.low){add('low','A pool has DEEP squares but no LOW shallow area.','Add a row of LOW squares so guests can wade in.',[g.x,g.y],true);break}
- if(s.pools.length&&!by('guest','changing').length&&!isSimple())add('low','Pools but no changing rooms.','Add Changing rooms near the pools.');
+ if(F('poolx')&&s.pools.length&&!by('guest','changing').length&&!isSimple())add('low','Pools but no changing rooms.','Add Changing rooms near the pools.');
  if(s.rides.length){
   if(s.exc<(S.parkType==='family'?40:S.parkType==='thrill'?55:48))add('med',`Excitement is low (${s.exc}).`,'Add a headline coaster or more exciting flat rides.');
   if(s.fear<s.band[0])add('med',`Fear is low for a ${S.parkType} park (${s.fear}).`,'Add a thrill ride or two.');
@@ -1124,7 +1338,7 @@ function analyze(s){
  for(const r of s.rideInfo)if(r.scen<.25){add('low',`Little scenery around “${nameOf(r.it)}”.`,'Scenery near rides raises prestige.',[r.it.x,r.it.y]);break}
  // suggestions / efficiency
  if(!by('attraction').length)add('low','No main attraction areas.','Mark the entrance plaza and a central icon with ★ Main attraction boxes.',null,true);
- const W=s.wc.map(center);let cl=0;for(let i=0;i<W.length;i++)for(let j=i+1;j<W.length;j++)if(dist(W[i],W[j])<35)cl++;
+ const W=s.wc.map(center);let cl=0;for(let i=0;i<W.length;i++)for(let j=i+1;j<W.length;j++)if(dist(W[i],W[j])<20)cl++;
  if(cl)add('low','Some restrooms are clustered together.','Spread them out so every area is covered.',W[0],true);
  if(s.pools.length&&!s.drink.some(d=>s.pools.some(p=>dist(center(d),[p.x,p.y])<55)))add('low','No drink stall near the pools.','Swimmers get thirsty — put Drinks beside the pools.',[s.pools[0].x,s.pools[0].y],true);
  if(S.mapW*S.mapD>=300000&&!by('highway').length&&!isSimple())add('low','Large map with no highway walkway.','A wide main walkway moves crowds from the entrance to the hub.',null,true);
@@ -1156,6 +1370,7 @@ function renderSide(){
   <label>Base height (${st.S.units})<input id="iZ" type="number" step="1" value="${toU(it.z)}"></label>
   <label>Height (${st.S.units})<input id="iH" type="number" step="1" min="0" value="${toU(it.h)}"></label>
   ${k.ride?`<label>Excitement<input id="iE" type="number" step="0.1" min="0" max="10" value="${efn(it).e}"></label><label>Fear<input id="iF" type="number" step="0.1" min="0" max="10" value="${efn(it).f}"></label><label>Nausea<input id="iN" type="number" step="0.1" min="0" max="10" value="${efn(it).n}"></label><p class="note">Enter your in-game test results here to make the estimates real.</p>`:''}
+  ${(it.kind==='power'&&it.sub!=='distributor')||powerNeed({...it,pw:null})>0?`<label>${it.kind==='power'?'Power made':'Power used'}<input id="iPw" type="number" step="1" min="0" value="${it.pw??''}" placeholder="${it.kind==='power'?powerMade({...it,pw:null}):powerNeed({...it,pw:null})} (estimate)"></label><p class="note">${it.pw!=null&&it.pw!==''?'Using your number from the game.':'Park Plot estimate. Type the real number from the game to replace it'+(KINDS[it.kind].ride?' (ride → Operations → Power Used).':'.')}</p>`:''}
   <p class="note">Base height: above ${toU(12)} = sky layer, below ground = underground layer.</p>
   ${PATHK.has(it.kind)?(()=>{const cp=connectedPaths(it);return`<div class="autoBox"><b>Along this walkway</b> <span class="note">(${cp.length} piece${cp.length>1?'s':''}, highlighted)</span><div class="row" style="flex-wrap:wrap">${Object.entries(AUTO_DOTS).map(([s,a])=>`<button class="btn ${cp.every(o=>o.autoDots?.[s])?'on':''}" data-auto="${s}">${a.label}</button>`).join('')}</div><p class="note">Click to add dots centred on the path; click again to remove them. To place one at a time, pick Trash can, Bench, Lamp or Heater under Paths and click on the path.</p></div>`})():''}
   ${k.ride&&!k.line?'<div class="row"><button class="btn" id="iPick">🎢 Change ride type…</button></div>':''}
@@ -1173,14 +1388,14 @@ function renderSide(){
   set('#iName',v=>it.name=v.slice(0,40));set('#iSub',v=>{it.sub=v;const s=SUB(it);if(!KINDS[it.kind].line){it.h=s.h}delete it.e;delete it.f;delete it.n});
   set('#iWidth',v=>it.width=clamp(fromU(+v)||1,.5,60));set('#iW',v=>it.w=clamp(fromU(+v)||1,1,MAX_MAP));set('#iD',v=>it.d=clamp(fromU(+v)||1,1,MAX_MAP));
   set('#iRot',v=>it.rot=(+v||0)*Math.PI/180);set('#iZ',v=>it.z=clamp(fromU(+v)||0,st.S.ugMin,st.S.skyMax));set('#iH',v=>it.h=clamp(fromU(+v)||0,0,st.S.skyMax));
-  set('#iE',v=>it.e=clamp(+v,0,10));set('#iF',v=>it.f=clamp(+v,0,10));set('#iN',v=>it.n=clamp(+v,0,10));
+  set('#iE',v=>it.e=clamp(+v,0,10));set('#iPw',v=>{v=String(v).trim();it.pw=v===''?null:Math.max(0,Math.round(+v)||0)});set('#iF',v=>it.f=clamp(+v,0,10));set('#iN',v=>it.n=clamp(+v,0,10));
   $$('[data-pw]').forEach(b=>b.onclick=()=>{pushUndo(snap());it.width=+b.dataset.pw;const bl=findBlock(it);if(bl){restore(undo.pop());toast('Blocked (collision on)',true)}commit()});
   if($('#iBox'))$('#iBox').onclick=()=>{pushUndo(snap());delete it.poly;commit()};
   $('#iDup').onclick=duplicate;$('#iDel').onclick=delSel;$('#iDesel').onclick=()=>select(null);
  }
  renderStats();
 }
-function commit(keepSide){snapCache=null;{const ids=new Set(st.items.map(i=>i.id));if(st.items.some(i=>i.auto&&!ids.has(i.auto)))st.items=st.items.filter(i=>!(i.auto&&!ids.has(i.auto)))}syncHidden();if(st.calib){const ms=st.items.filter(i=>i.kind==='measure');if(ms.length>st.calib.n){st.calib=null;const m=ms.at(-1);setTimeout(()=>calibModal(m),60)}}save();renderSide();render();$('#bUndo').disabled=!undo.length;$('#bRedo').disabled=!redo.length;st.markers=[]}
+function commit(keepSide){snapCache=null;gapMemo=null;{const ids=new Set(st.items.map(i=>i.id));if(st.items.some(i=>i.auto&&!ids.has(i.auto)))st.items=st.items.filter(i=>!(i.auto&&!ids.has(i.auto)))}syncHidden();if(st.calib){const ms=st.items.filter(i=>i.kind==='measure');if(ms.length>st.calib.n){st.calib=null;const m=ms.at(-1);setTimeout(()=>calibModal(m),60)}}save();renderSide();render();$('#bUndo').disabled=!undo.length;$('#bRedo').disabled=!redo.length;st.markers=[]}
 
 // ---------- terrain presets & starter layout ----------
 function terrainItems(t,W,D){
@@ -1390,9 +1605,8 @@ function generateStarter(){
  if(wet&&!RL){const pl=poolRefs;
   if(S.focus==='water'){pl.push(tryPlace('pool','wave_pool',H[0],H[1]-.15,{name:'Wave pool'}),mainPool(L.water[0],L.water[1]),kidsPool(L.water2[0],L.water2[1]));rides.push(tryPlace('waterride','lazy_river',.5,.12,{}))}
   else pl.push(mainPool(L.water[0],L.water[1]),kidsPool(L.water2[0],L.water2[1]));
-  for(const q of pl.filter(Boolean)){beside(q,'staff','lifeguard');beside(q,'guest','drink')}if(pl[0])beside(pl[0],'guest','changing');
+  for(const q of pl.filter(Boolean)){if(F('poolx'))beside(q,'staff','lifeguard');beside(q,'guest','drink')}if(pl[0]&&F('poolx'))beside(pl[0],'guest','changing');
   if(S.focus!=='water'){const t=tryPlace('waterride','slide',L.water[0]+.12,L.water[1],{name:'Slide tower'});if(t)rides.push(t)}}
- if(!isSimple())tryPlace('plumbing','pump',.94,.2,{name:'Water treatment'});
  for(let i=rides.length-1;i>=0;i--)if(!rides[i])rides.splice(i,1);
  const along=(pi,spacing,fn)=>{const p=pi.pts;let acc=spacing/2;for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],L2=dist(a,b)||1,ux=(b[0]-a[0])/L2,uy=(b[1]-a[1])/L2;while(acc<L2){fn([a[0]+ux*acc,a[1]+uy*acc],[-uy,ux],Math.atan2(uy,ux));acc+=spacing}acc-=L2}};
  const perim=p=>p.pts.reduce((s,q,i)=>i?s+dist(q,p.pts[i-1]):0,0);
@@ -1416,6 +1630,7 @@ function generateStarter(){
  const per=S.guests/1000,cnt=sb=>items.filter(i=>i.kind==='guest'&&i.sub===sb).length;
  const want={food:Math.round(4*per),drink:Math.round((S.climate==='hot'?5.5:4)*per+(wet?1:0)),restroom:Math.round(3*per),seating:Math.round(5*per)};
  const segs=[];let total=0;for(const r of allPaths)for(let i=0;i<r.pts.length-1;i++){const a=r.pts[i],b=r.pts[i+1],L2=dist(a,b);if(L2<1)continue;segs.push({a,b,L:L2,s0:total,w:r.width});total+=L2}
+ if(total)want.restroom=Math.max(want.restroom,Math.ceil(total/(U.wcGap/3.2808*.7)));
  const at=d=>{d=((d%total)+total)%total;for(const g of segs)if(d<=g.s0+g.L){const ux=(g.b[0]-g.a[0])/g.L,uy=(g.b[1]-g.a[1])/g.L,t=d-g.s0;return{pt:[g.a[0]+ux*t,g.a[1]+uy*t],n:[-uy,ux],a:Math.atan2(uy,ux),w:g.w}}return null};
  if(total)['restroom','food','drink','seating'].forEach((sb,k)=>{const need=want[sb]-cnt(sb);if(need<=0)return;const sp=total/need,s=KINDS.guest.subs[sb],w=s.w*bs,d=s.d*bs;
   for(let i=0;i<need;i++){let ok=false;for(const sh of [0,6,-6,12,-12,20,-20,30,-30]){const q=at(sp*(i+(k+1)/5)+sh);if(!q)continue;for(const sd of (i%2?[1,-1]:[-1,1])){const off=q.w/2+d/2+1.5;const it={id:uid(),kind:'guest',sub:sb,x:q.pt[0]+q.n[0]*off*sd,y:q.pt[1]+q.n[1]*off*sd,w,d,rot:q.a,z:0,h:s.h,name:''};if(freeSpot(it)){items.push(it);ok=true;break}}if(ok)break}}});
@@ -1425,9 +1640,7 @@ function generateStarter(){
  const near=(p,subs,r)=>items.some(i=>i.kind==='guest'&&subs.includes(i.sub)&&dist([i.x,i.y],p)<=r);
  const pois=[...items.filter(i=>KINDS[i.kind].ride||i.kind==='pool'||i.kind==='attraction'),...poolRefs.filter(Boolean)];
  for(const poi of pois)for(const [sb,set] of [['restroom',['restroom']],['food',['food','restaurant']],['drink',['drink','restaurant']],['seating',['seating','restaurant']]])if(!near([poi.x,poi.y],set,80)&&!beside(poi,'guest',sb))tryPlace('guest',sb,poi.x/W,poi.y/D);
- if(L.staffAt){const [sx,sy]=L.staffAt;tryPlace('staff','staff_room',sx-.05,sy);tryPlace('staff','mechanic',sx+.05,sy);tryPlace('staff','security',sx,sy-.06);tryPlace('staff','janitor',sx,sy+.06)}else{tryPlace('staff','staff_room',.04,.04);tryPlace('staff','mechanic',.12,.04);tryPlace('staff','janitor',.96,.96);if(big)tryPlace('staff','security',.88,.96)}
- tryPlace('power','generator',.96,.04,{name:'Power'});
- if(!isSimple())line('powerline','line',[[.96,.04],[.8,.04]]);
+ if(F('staff'))if(L.staffAt){const [sx,sy]=L.staffAt;tryPlace('staff','staff_room',sx-.05,sy);tryPlace('staff','mechanic',sx+.05,sy);tryPlace('staff','security',sx,sy-.06);tryPlace('staff','janitor',sx,sy+.06)}else{tryPlace('staff','staff_room',.04,.04);tryPlace('staff','mechanic',.12,.04);tryPlace('staff','janitor',.96,.96);if(big)tryPlace('staff','security',.88,.96)}
  for(const [x,y] of [[.05,.3],[.95,.42],[.06,.66],[.93,.9],[.2,.93],[.8,.93],...(L.forests||[])])tryPlace('forest','forest',x,y);
  // ground shape for the state-inspired styles
  if(L.hills||L.valleys||L.ridges){const n=TN,h=new Array(n*n).fill(0),cw=W/n,cd=D/n,m=Math.min(W,D);
@@ -1437,6 +1650,11 @@ function generateStarter(){
    for(const [pts,wd,hh] of L.ridges||[]){const d=dLine([x,y],pts.map(([a,b])=>[a*W,b*D]));if(d<wd)v+=hh*(1-(d/wd)**2)}
    h[j*n+i]=Math.round(clamp(v,S.ugMin,S.skyMax)*100)/100}
   st.terrain={n,h};terrCanvas=null}
+ if(F('spacing'))for(const x of SPACE)if(x[5]&&(x[0]!=='seat'||F('pathItems')))for(let pass=0;pass<3;pass++){const w_=gapCheck(items,x[3],U[x[4]]);if(!w_)break;for(const q of w_.spots){if(x[0]==='seat'){const b=KINDS.pathitem.subs.bench;items.push({id:uid(),kind:'pathitem',sub:'bench',x:q[0],y:q[1],w:b.w,d:b.d,rot:0,z:0,h:b.h,name:''})}else tryPlace('guest',x[5],q[0]/W,q[1]/D,{rings:4})}}
+ if(F('poolx'))for(const q of poolNeeds(items)){for(let i=q.ch;i<q.n;i++)tryPlace('guest','changing',q.p.x/W,(q.p.y+q.p.r+6)/D,{rings:8});for(let i=q.dr;i<q.n;i++)tryPlace('guest','dryer',(q.p.x+q.p.r+4)/W,q.p.y/D,{rings:8});
+  if(S.sun){if(!q.gs)tryPlace('guest','info',(q.p.x-q.p.r-6)/W,q.p.y/D,{rings:8});if(!q.shade)tryPlace('scenery','shade',q.p.x/W,(q.p.y-q.p.r-6)/D,{rings:8})}}
+ if(S.security){for(const p of items.filter(i=>i.kind==='path'||i.kind==='highway'))for(const q of pointsAlong(linePts(p),1,U.camGap/3.2808*.85)){const b=KINDS.pathitem.subs.camera;items.push({id:uid(),kind:'pathitem',sub:'camera',x:q[0],y:q[1],w:b.w,d:b.d,rot:0,z:p.z||0,h:b.h,name:''})}if(!items.some(i=>i.kind==='staff'&&i.sub==='security'))tryPlace('staff','security',.5,.55)}
+ if(F('util')&&S.autoUtil!==0)genUtilities(items,{silent:1});
  st.lastLayout=key;
  return items;
 }
@@ -1470,7 +1688,7 @@ new MutationObserver(()=>{for(const m of document.querySelectorAll('.modal.show'
 function closeModal(id){$(id).classList.remove('show')}
 const seg=(name,opts,val)=>`<div class="seg" role="radiogroup">${opts.map(([v,t])=>`<label><input type="radio" name="${name}" value="${v}" ${String(val)===String(v)?'checked':''}><span>${t}</span></label>`).join('')}</div>`;
 function wizard(edit,fresh){
- const S=edit?st.S:{...DEF,...(loadSaved()?.S||{}),mapW:DEF.mapW,mapD:DEF.mapD,start:loadSaved()&&!fresh?'continue':'generate'};
+ const PR=loadPrefs();const S=edit?st.S:{...DEF,...(loadSaved()?.S||{}),...(PR||{}),mapW:DEF.mapW,mapD:DEF.mapD,start:loadSaved()&&!fresh?'continue':'generate'};
  const saved=loadSaved();
  const sizes=[[SANDBOX_M,'Planet Coaster 2 sandbox (1,600 ft)'],[250,'250 m'],[500,'500 m'],[750,'750 m'],[1000,'1000 m'],['c','Custom']];
  const sizeVal=S.mapW===S.mapD&&[SANDBOX_M,250,500,750,1000].includes(S.mapW)?S.mapW:'c';
@@ -1482,16 +1700,16 @@ function wizard(edit,fresh){
   <label><input type="radio" name="start" value="pc2" ${S.start==='pc2'?'checked':''}><b>Planet Coaster 2 map</b><small>Plan on a career, challenge or sandbox map from the game. Pick it by the name the game shows.</small><select id="wPc2" aria-label="Planet Coaster 2 map">${PC2MAPS.map(([g,l])=>`<optgroup label="${esc(g)}">${l.map(n=>`<option value="${esc(n)}">${esc(n)}${PC2SIZE_FT[n]?` — ${PC2SIZE_FT[n][0]} × ${PC2SIZE_FT[n][1]} ft${PC2BOUND[n]?' + edge':''}${PC2TERRAIN[n]?' + terrain':n.startsWith('Sandbox')?' (terrain coming soon)':''}`:' (size not measured yet)'}</option>`).join('')}</optgroup>`).join('')}<option disabled>${PC2SOON}</option></select><small class="soon">${PC2SOON}.</small></label>
   ${saved?`<label><input type="radio" name="start" value="continue" ${S.start==='continue'?'checked':''}><b>Continue saved plan</b><small>Pick up right where you left off: <b>${esc(saved.S?.name||'Last plan')}</b> with ${saved.items.length} items. Everything is kept on this device automatically.</small></label>`:''}
 </div><p style="margin:8px 0 0"><button class="btn" id="wOpen" type="button">📂 Open a saved plan file (.json)…</button> <small class="note">Only for plans you saved from Park Plot earlier.</small></p>`}
- <h3>Design</h3><div class="opts">
-  ${O('Park name',`<input type="text" id="wName" value="${esc(S.name)}" maxlength="40">`)}
-  ${O('Design detail',seg('detail',[['simple','Simple'],['detailed','In-depth']],S.detail),'Simple: square outlines, fewer types, one utility color. In-depth: every type and color.')}
+ <div class="opts">${O('Park name',`<input type="text" id="wName" value="${esc(S.name)}" maxlength="40">`)} ${O('Map size',`<select id="wSize">${sizes.map(([v,t])=>`<option value="${v}" ${String(sizeVal)===String(v)?'selected':''}>${t}</option>`).join('')}</select>`,'The Planet Coaster 2 sandbox is 1,600 × 1,600 ft (488 m), measured in game.')}</div>${PR&&!edit?`<p class="setupLine" id="wSetup">Your setup: <b>${{new:'Just starting',mid:'In the middle',pro:'Pro'}[S.level]||'Pro'} · ${S.dlvl==='high'?'High':'Low'} detail</b> · ${FEAT.filter(([k])=>!S.f||S.f[k]!==0).length} of ${FEAT.length} features on <a href="#" id="wSetupCh">Change</a></p>`:''}<div class="opts" id="wLevelQ" ${PR&&!edit?'hidden':''}>${O('How experienced are you?',seg('level',[['new','Just starting'],['mid','In the middle'],['pro','Pro']],S.level||'pro'),'New and middle players get tips, ratings and checks. Pros get a clean map.')} ${O('How much detail?',seg('dlvl',[['low','Low: rides, shops, paths, pools, scenery'],['high','High: add utilities, path items, pool extras, staff']],S.dlvl||'low'),'Fine-tune anything below in Features.')}</div><details class="wFeat wMore" ${edit?'open':''} ${PR&&!edit?'hidden':''}><summary>Features <small id="wFeatN"></small></summary><div class="feats">${FEAT.map(([k,l,h])=>`<label class="feat"><input type="checkbox" data-feat="${k}" ${(S.f?S.f[k]!==0:edit?1:flagsFor(S.level||'pro',S.dlvl||'low')[k])?'checked':''}><span><b>${esc(l)}</b><small>${esc(h)}</small></span></label>`).join('')}</div></details><div class="opts" id="wUtilQ">${O('Place utilities for me?',seg('autoUtil',[[1,'Yes'],[0,'No, I\'ll place them']],S.autoUtil??1),'Generators, power distributors, water pumps and filters, sized to what your park needs.')}<span id="wUgQ" style="display:contents">${O('Hide utilities underground?',seg('utilUG',[[1,(S.help??1)?'Yes, underground (suggested)':'Yes, underground'],[0,'No, on the ground']],S.utilUG??1),'Guests can\'t see them there, so they don\'t pull down your scenery rating.')}</span></div> <details class="wMore" ${edit?'open':''}><summary>More options <small>(optional: style, layout, terrain, layers, tips)</small></summary><h3>Design</h3><div class="opts">
+  
+  ${O('Drawing style',seg('detail',[['simple','Simple shapes'],['detailed','Detailed shapes']],S.detail),'Simple: square outlines and fewer types. Detailed: every type, color and curve.')}
   ${O('Boundary shape',seg('curved',[[0,'Straight'],[1,'Curved']],S.curved),'Curved rounds shapes and smooths paths (in-depth only).')}
   ${O('Park style',seg('parkType',[['thrill','Thrill'],['family','Family'],['both','Both']],S.parkType))}
   ${O('Park focus',seg('focus',[['coasters','Coasters'],['water','Water park'],['both','Both']],S.focus))}
   ${O('Path layout (only for “Help me design”)',`<select id="wLayout">${[...Object.entries(LAYOUTS).filter(([k,v])=>!v.state).map(([k,v])=>[k,v.label]),['random','Surprise me']].map(([k,l])=>`<option value="${k}" ${S.layout===k?'selected':''}>${l}</option>`).join('')}</select>`,'When you start with <b>Help me design</b>, Park Plot draws a starter park for you with its main paths in this pattern. It does nothing for a blank map or a Planet Coaster 2 map. <span id="wLayoutHint"></span>')}
  </div>
  <h3>Map</h3><div class="opts">
-  ${O('Map size',`<select id="wSize">${sizes.map(([v,t])=>`<option value="${v}" ${String(sizeVal)===String(v)?'selected':''}>${t}</option>`).join('')}</select>`,'The Planet Coaster 2 sandbox is 1,600 × 1,600 ft (488 m), measured in game.')}
+  
   ${O('Custom width × depth (m)',`<div style="display:flex;gap:6px"><input type="number" id="wW" min="50" max="1000" value="${S.mapW}"><input type="number" id="wD" min="50" max="1000" value="${S.mapD}"></div>`)}
   ${O('Starting terrain',`<select id="wTer">${[['flat','Flat'],['lakeside','Lakeside'],['hills','Rolling hills'],['valley','Mountain valley'],['canyon','Canyon'],['island','Island']].map(([v,t])=>`<option value="${v}" ${S.terrain===v?'selected':''}>${t}</option>`).join('')}</select>`,'Generic starting shapes. To match a real in-game map, use Menu → Trace a screenshot.')}
   ${O('Underground area',seg('underground',[[1,'Yes'],[0,'No']],S.underground))}
@@ -1506,15 +1724,18 @@ function wizard(edit,fresh){
  </div>
  <h3>More options</h3><div class="opts">
   ${O('Target guests',`<input type="number" id="wG" min="200" max="20000" step="100" value="${S.guests}">`,'Used to size food, restrooms, seating and ride count.')}
-  ${O('Climate',seg('climate',[['mild','Mild'],['hot','Hot'],['rainy','Rainy']],S.climate),'Hot raises drink needs; rainy asks for shelters.')}
+  ${O('Sun & sunscreen',seg('sun',[[1,'Plan for it'],[0,'Skip']],S.sun??0),'Suggests shade and Guest Services near pools so guests can protect themselves from sunburn.')} ${O('Security',seg('security',[[1,'Plan for it'],[0,'Skip']],S.security??0),'Suggests security cameras along walkways, a security office and security guards.')} ${O('Climate',seg('climate',[['mild','Mild'],['hot','Hot'],['rainy','Rainy']],S.climate),'Hot raises drink needs; rainy asks for shelters.')}
   ${O('Units',seg('units',[['m','Meters'],['ft','Feet']],S.units))}
   ${O('Pool square size (m)',`<input type="number" id="wPool" min="1" max="20" step="0.5" value="${S.poolSize}">`,'Match the pool piece size you use in game.')}
   ${O('Labels on map',seg('labels',[[1,'On'],[0,'Off']],S.labels))}
   ${O('Show other layers faintly',seg('ghost',[[1,'Yes'],[0,'No']],S.ghost))}
- </div>
+ </div></details>
  <div class="foot">${edit?'<button class="btn" id="wCancel">Cancel<kbd>Esc</kbd></button>':''}<button class="btn pri" id="wGo">✓ ${edit?'Apply':'Start planning'}</button></div>`;
  modal('#mWiz',html);
- const sync=()=>{const det=$('#mWiz input[name=detail]:checked').value==='detailed';$$('#mWiz input[name=curved]').forEach(i=>i.disabled=!det);const help=$('#mWiz input[name=help]:checked').value==='1';$$('#mWiz input[name=live],#mWiz input[name=suggest]').forEach(i=>i.disabled=!help);const c=$('#wSize').value==='c';$('#wW').disabled=$('#wD').disabled=!c};
+ $$('#mWiz input[name=level],#mWiz input[name=dlvl]').forEach(r=>r.addEventListener('change',()=>{const L=flagsFor($('#mWiz input[name=level]:checked').value,$('#mWiz input[name=dlvl]:checked').value);$$('#mWiz [data-feat]').forEach(c=>c.checked=!!L[c.dataset.feat]);sync()}));
+ $$('#mWiz [data-feat]').forEach(c=>c.addEventListener('change',()=>sync()));
+ if($('#wSetupCh'))$('#wSetupCh').onclick=e=>{e.preventDefault();$('#wSetup').hidden=true;$('#wLevelQ').hidden=false;$('#mWiz details.wFeat').hidden=false};
+ const sync=()=>{{const g=edit||$('#mWiz input[name=start]:checked')?.value==='generate',au=$('#mWiz input[name=autoUtil]:checked')?.value!=='0',fu=$('#mWiz [data-feat=util]')?.checked;if($('#wUtilQ'))$('#wUtilQ').style.display=g&&fu?'':'none';const on=$$('#mWiz [data-feat]').filter(c=>c.checked).length;if($('#wFeatN'))$('#wFeatN').textContent=`(${on} of ${FEAT.length} on)`;if($('#wUgQ'))$('#wUgQ').style.display=au?'contents':'none'}const det=$('#mWiz input[name=detail]:checked').value==='detailed';$$('#mWiz input[name=curved]').forEach(i=>i.disabled=!det);const help=$('#mWiz input[name=help]:checked').value==='1';$$('#mWiz input[name=live],#mWiz input[name=suggest]').forEach(i=>i.disabled=!help);const c=$('#wSize').value==='c';$('#wW').disabled=$('#wD').disabled=!c};
  const realInfo=k=>{const L=LAYOUTS[k],R_=L.real;const n=R_?R_.rides.length:0,co=R_?R_.rides.filter(r=>RT[r[0]][2].startsWith('coaster')).length:0,wr=R_?R_.rides.filter(r=>RT[r[0]][1]==='waterride').length:0;return`<b>${esc(L.label)}</b><br>${esc(L.hint)}<br><span class="k">${n} rides (${co} coasters, ${wr} water rides) · ${R_?esc(R_.size):''} · map ${L.map[0]} × ${L.map[1]} m</span>`};
  const rh=()=>{const v=$('#wReal')?.value;if(!v){if($('#wRealHint'))$('#wRealHint').innerHTML='';return}$$('.realChip').forEach(c=>c.classList.toggle('on',c.dataset.real===v));$('#wRealHint').innerHTML=`Selected: <b>${esc(LAYOUTS[v].label)}</b>`};
  const pop=$('#realPop');
@@ -1533,7 +1754,11 @@ function wizard(edit,fresh){
  if($('#wLang'))$('#wLang').onchange=e=>setLang(e.target.value);
  $('#wGo').onclick=()=>{
   const r=n=>$(`#mWiz input[name=${n}]:checked`)?.value;const num=v=>(v==='1'?1:v==='0'?0:v);
-  const N={...st.S};for(const n of ['detail','curved','parkType','focus','underground','sky','help','live','suggest','collision','climate','units','labels','ghost'])N[n]=num(r(n));
+  const N={...st.S};for(const n of ['detail','curved','parkType','focus','underground','sky','help','live','suggest','collision','climate','units','labels','ghost','autoUtil','utilUG','sun','security'])N[n]=num(r(n));
+  N.level=r('level')||'pro';N.dlvl=r('dlvl')||'low';N.f={};$$('#mWiz [data-feat]').forEach(c=>N.f[c.dataset.feat]=c.checked?1:0);
+  N.help=N.live=N.suggest=N.f.tips?1:0;
+  if(N.f.util&&N.autoUtil&&N.utilUG)N.underground=1;
+  savePrefs(N);
   N.name=$('#wName').value.trim()||'My Park';const sz=$('#wSize').value;
   if(sz==='c'){N.mapW=clamp(+$('#wW').value||500,50,MAX_MAP);N.mapD=clamp(+$('#wD').value||500,50,MAX_MAP)}else N.mapW=N.mapD=+sz;
   N.terrain=$('#wTer').value;N.layout=$('#wLayout').value;N.poolSize=clamp(+$('#wPool').value||4,1,20);N.guests=clamp(+$('#wG').value||3000,200,20000);N.ugMin=clamp(+$('#wUg').value||-40,-500,0);N.skyMax=clamp(+$('#wSky').value||120,20,1000);
@@ -1580,6 +1805,7 @@ $('#bMenu').onclick=()=>{
  <button class="btn" data-a="open">Open a plan file…</button>
  <button class="btn" data-a="mini">Pop-out mini map for a second screen</button>
  <button class="btn" data-a="game">Put plan in game (billboard pictures)</button>
+  <button class="btn" data-a="util">⚡ Utility &amp; planning numbers</button>
  <button class="btn" data-a="install">Install Park Plot on this computer or phone</button>
  <button class="btn" data-a="fit">Fit map to screen</button>
  <button class="btn" data-a="help">How to use + shortcuts</button>
@@ -1590,7 +1816,7 @@ $('#bMenu').onclick=()=>{
  $$('#mGen [data-a]').forEach(b=>b.onclick=()=>{const a=b.dataset.a;closeModal('#mGen');
   if(a==='settings')wizard(true);if(a==='new')wizard(false,true);if(a==='trace')$('#fileImg').click();if(a==='scale')scaleModal(false);if(a==='untrace'){st.underlay=null;render()}
   if(a==='legend'){$('#legend').classList.toggle('show')}if(a==='export')exportModal();if(a==='open')$('#fileJson').click();
-  if(a==='fit'){fit();fit3();render()}if(a==='help')helpModal();if(a==='privacy')privacyModal();if(a==='support')supportModal();if(a==='lang')langModal();if(a==='game')gameModal();if(a==='install')installModal();
+  if(a==='fit'){fit();fit3();render()}if(a==='help')helpModal();if(a==='privacy')privacyModal();if(a==='support')supportModal();if(a==='lang')langModal();if(a==='game')gameModal();if(a==='util')utilModal();if(a==='install')installModal();
   if(a==='mini'){let w=null;try{w=window.open(location.href.split('#')[0]+'#mini','parkplot_mini','width=520,height=520')}catch(e){}if(!w)toast('Pop-up blocked here. Open Park Plot as its own file or desktop app, or use Save → PNG on your phone.',true)}
  });
 };
@@ -1710,6 +1936,7 @@ const bbCounts=()=>{const {w,d}=bb();return{cols:Math.max(1,Math.ceil(st.S.mapW/
 function drawBBGrid(ctx,T,z,area){const {w,d}=bb();if(d*z<5)return;const {cols,rows}=bbCounts();ctx.save();{const m0=T(0,0),m1=T(st.S.mapW,st.S.mapD);ctx.beginPath();ctx.rect(m0[0],m0[1],m1[0]-m0[0],m1[1]-m0[1]);ctx.clip();if(st.S.bound&&st.S.bound.length>2){smoothClosed(ctx,st.S.bound.map(q=>T(q[0],q[1])));ctx.clip()}}ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=1;ctx.beginPath();
  for(let c=0;c<=cols;c++){const a=T(c*w,0),b=T(c*w,rows*d);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}
  for(let r=0;r<=rows;r++){const a=T(0,r*d),b=T(cols*w,r*d);ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1])}ctx.stroke();
+ {ctx.save();ctx.font='700 11px "Noto Sans",system-ui';ctx.fillStyle='rgba(255,255,255,.8)';ctx.textAlign='center';ctx.textBaseline='middle';const sk=Math.max(1,Math.ceil(16/(Math.min(w,d)*z)));for(let c=0;c<cols;c+=sk){const p=T((c+.5)*w,0);ctx.fillText(String(c+1),p[0],p[1]+8)}for(let r=0;r<rows;r+=sk){const p=T(0,(r+.5)*d);ctx.fillText(rowName(r),p[0]+9,p[1])}ctx.restore()}
  if(w*z>=26&&d*z>=16){ctx.fillStyle='rgba(255,255,255,.45)';ctx.font='600 10px "Noto Sans",system-ui';ctx.textBaseline='top';for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const p=T(c*w,r*d);ctx.fillText(rowName(r)+(c+1),p[0]+3,p[1]+2)}}
  if(area){const a=T(area.c0*w,area.r0*d),b=T((area.c0+area.cols)*w,(area.r0+area.rows)*d);ctx.fillStyle='rgba(255,225,77,.16)';ctx.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);ctx.strokeStyle='#ffe14d';ctx.lineWidth=2.5;ctx.setLineDash([8,5]);ctx.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);ctx.setLineDash([]);dimPill(ctx,`${area.cols*area.rows} billboards`,(a[0]+b[0])/2,a[1]-12,1)}
  ctx.restore()}
@@ -1860,7 +2087,7 @@ function initMini(){
 }
 
 // test switch (off for users; only Park Plot's own tests turn it on)
-try{if(localStorage.getItem('parkplot.testHook')==='1')window.__pp={st,cam,KINDS,DEF,PC2SIZE_FT,PC2BOUND,bb,commit,render,fmt,itemPoly,get undoLen(){return undo.length},I18N,LANG,TIP_URL,POSTHOG_KEY}}catch(e){}
+try{if(localStorage.getItem('parkplot.testHook')==='1')window.__pp={st,cam,KINDS,DEF,PC2SIZE_FT,PC2BOUND,bb,commit,render,fmt,itemPoly,get undoLen(){return undo.length},I18N,LANG,TIP_URL,POSTHOG_KEY,utilStats,powerNeed,genUtilities,wcSpacing,gapCheck,spacingAll,poolNeeds,staffPlan,SPACE,analyze,computeStats,U,GAME_POWER,GAME_RIDES}}catch(e){}
 // start
 if(MINI)initMini();
 else{
