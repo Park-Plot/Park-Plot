@@ -370,7 +370,7 @@ const PAL_SIMPLE=[
  ['Other',[['scenery','garden','Scenery'],['water','lake','Water'],['mountain','mountain','Mountain'],['attraction','main','★ Main attraction']]]
 ];
 
-const DEF={level:'pro',dlvl:'low',autoUtil:1,utilUG:1,sun:0,security:0,layout:'loop',snap:1,poolSize:4,name:'My Park',detail:'detailed',curved:1,parkType:'both',focus:'both',mapW:1600/3.2808,mapD:1600/3.2808,terrain:'flat',underground:1,sky:1,skyMax:120,ugMin:-40,collision:1,help:1,live:1,suggest:1,guests:3000,climate:'mild',units:'ft',labels:1,ghost:1,start:'generate'};
+const DEF={level:'pro',dlvl:'low',autoUtil:1,utilUG:1,sun:0,security:0,layout:'loop',snap:1,poolSize:4,name:'My Park',detail:'detailed',curved:1,parkType:'both',focus:'both',mapW:1600/3.2808,mapD:1600/3.2808,terrain:'flat',underground:1,sky:1,skyMax:120,ugMin:-40,collision:0,help:1,live:1,suggest:1,guests:3000,climate:'mild',units:'ft',labels:1,ghost:1,start:'generate'};
 const st={terrain:null,S:{...DEF},items:[],view:'all',place:'surface',tool:'select',toolOpt:null,shape:'box',sel:null,mode:'plan',draft:null,markers:[],blocked:null,underlay:null,ulOp:.5};
 let undo=[],redo=[];
 const MINI=location.hash==='#mini';
@@ -1732,7 +1732,7 @@ function wizard(edit,fresh){
  </div></details>
  <div class="foot">${edit?'<button class="btn" id="wCancel">Cancel<kbd>Esc</kbd></button>':''}<button class="btn pri" id="wGo">✓ ${edit?'Apply':'Start planning'}</button></div>`;
  modal('#mWiz',html);
- $$('#mWiz input[name=level],#mWiz input[name=dlvl]').forEach(r=>r.addEventListener('change',()=>{const L=flagsFor($('#mWiz input[name=level]:checked').value,$('#mWiz input[name=dlvl]:checked').value);$$('#mWiz [data-feat]').forEach(c=>c.checked=!!L[c.dataset.feat]);sync()}));
+ $$('#mWiz input[name=level],#mWiz input[name=dlvl]').forEach(r=>r.addEventListener('change',()=>{if(r.name==='level'){const c=$(`#mWiz input[name=collision][value="${r.value==='pro'?0:1}"]`);if(c)c.checked=true}const L=flagsFor($('#mWiz input[name=level]:checked').value,$('#mWiz input[name=dlvl]:checked').value);$$('#mWiz [data-feat]').forEach(c=>c.checked=!!L[c.dataset.feat]);sync()}));
  $$('#mWiz [data-feat]').forEach(c=>c.addEventListener('change',()=>sync()));
  if($('#wSetupCh'))$('#wSetupCh').onclick=e=>{e.preventDefault();$('#wSetup').hidden=true;$('#wLevelQ').hidden=false;$('#mWiz details.wFeat').hidden=false};
  const sync=()=>{{const g=edit||$('#mWiz input[name=start]:checked')?.value==='generate',au=$('#mWiz input[name=autoUtil]:checked')?.value!=='0',fu=$('#mWiz [data-feat=util]')?.checked;if($('#wUtilQ'))$('#wUtilQ').style.display=g&&fu?'':'none';const on=$$('#mWiz [data-feat]').filter(c=>c.checked).length;if($('#wFeatN'))$('#wFeatN').textContent=`(${on} of ${FEAT.length} on)`;if($('#wUgQ'))$('#wUgQ').style.display=au?'contents':'none'}const det=$('#mWiz input[name=detail]:checked').value==='detailed';$$('#mWiz input[name=curved]').forEach(i=>i.disabled=!det);const help=$('#mWiz input[name=help]:checked').value==='1';$$('#mWiz input[name=live],#mWiz input[name=suggest]').forEach(i=>i.disabled=!help);const c=$('#wSize').value==='c';$('#wW').disabled=$('#wD').disabled=!c};
@@ -1980,7 +1980,7 @@ function gameModal(){if(!gameModal.noted){gameModalNote();gameModal.noted=1;setT
  <canvas id="gPrev" width="640" height="${Math.max(40,Math.round(640*rows*d/(cols*w)))}" style="display:block;margin:0 auto;max-width:100%;max-height:230px;border-radius:12px;background:#163a63"></canvas>
  <div class="gStep"><i>1</i><div><b>Do this before you start Planet Coaster 2.</b> If the game is open right now, save your park and quit to the desktop first. The game only looks for new pictures when it starts.</div></div>
  <div class="gStep"><i>2</i><div>${CAN_DIR?`<button class="btn pri gBig" id="gDir">🎮 Send pictures to the game folder</button><small id="gDirNote">First time only: a folder window opens — go to <b>Documents › Frontier Developments › Planet Coaster 2 › UserMedia</b> and click <b>Select Folder</b>.</small>`
-  :`<button class="btn pri gBig" id="gDl">⬇ Download the ${cells.length} pictures</button><small>Then move them into <b>Documents › Frontier Developments › Planet Coaster 2 › UserMedia</b>. <b>Easier in Chrome:</b> this becomes one button that sends them straight into the game.</small>`}
+  :`<button class="btn pri gBig" id="gDl">⬇ Download the ${cells.length} pictures (one .zip file)</button><small>Then open the .zip, press <b>Ctrl+A</b> to select all the pictures, and copy them into <b>Documents › Frontier Developments › Planet Coaster 2 › UserMedia</b>. <b>Easier in Chrome:</b> this becomes one button that sends them straight into the game.</small>`}
   <div id="gDone"></div></div></div>
  <div class="gStep"><i>3</i><div><b>Start Planet Coaster 2</b> and load your park.</div></div>
  <div class="gStep"><i>4</i><div><b>Place the first billboard (${first}):</b><ol class="gSub"><li>Place the <b>32m billboard</b> at the top-left corner of the area in the preview.</li><li>Click <b>Change Image</b> → <b>User Media</b> → search <b>ParkPlot</b> → pick <b>ParkPlot-${first}</b>.</li><li>Lay it flat and scale it to <b>500%</b> (all the way up). The long side runs north–south, top to bottom on your plan.</li></ol></div></div>
@@ -2012,7 +2012,7 @@ function gameModal(){if(!gameModal.noted){gameModalNote();gameModal.noted=1;setT
   return await new Promise(res=>c.toBlob(b=>res(b),'image/png'))};
  const base='ParkPlot';
  const doneMsg=()=>{if(!$('#gDone'))return;$('#gDone').innerHTML=`<div class="tipBox" style="background:#eefaf3;border-color:#9fdcb8;color:#14532d"><span>✓ ${cells.length} pictures are in the game folder as <b>ParkPlot-${cells[0].name}</b> … <b>ParkPlot-${cells.at(-1).name}</b>. Now go to step 3: start Planet Coaster 2. If it was already open, quit to the desktop and start it again.</span></div>`;askSupportIn($('#gDone'),'billboard','Pictures saved! Did Park Plot save you time?')};
- async function sendToGame(repick){const b=$('#gDir');let dir=repick?null:await getGameDir();
+ async function sendToGame(repick){const b=$('#gDir');if(b&&b.disabled)return;let dir=repick?null:await getGameDir();
   try{
    if(dir){let p=await dir.queryPermission({mode:'readwrite'});if(p!=='granted')p=await dir.requestPermission({mode:'readwrite'});if(p!=='granted')dir=null}
    if(!dir){const picked=await window.showDirectoryPicker({id:'pc2-usermedia',mode:'readwrite',startIn:'documents'});dir=await toUserMedia(picked);
@@ -2023,12 +2023,15 @@ function gameModal(){if(!gameModal.noted){gameModalNote();gameModal.noted=1;setT
    doneMsg();track('billboard_pictures_saved',{count:cells.length,how:'folder'});toast(`${cells.length} pictures saved in the game's UserMedia folder`);
   }catch(e){if(e&&e.name==='AbortError')return;toast('Could not save into the folder ('+(e&&e.message||e)+'). Use Download instead.',true)}
   finally{if(b){b.disabled=false;b.textContent='🎮 Send pictures to the game folder'}}}
- if($('#gDl'))$('#gDl').onclick=async()=>{const b=$('#gDl');b.disabled=true;b.textContent='Making pictures…';for(const x of cells){await saveFile(await tilePNG(x),`${base}-${x.name}.png`);await new Promise(r=>setTimeout(r,350))}b.disabled=false;b.textContent=`⬇ Download the ${cells.length} pictures`;if($('#gDone'))$('#gDone').innerHTML=`<small>✓ Saved to Downloads as ParkPlot-${cells[0].name} … ParkPlot-${cells.at(-1).name}. Move them into UserMedia, then start the game (step 3).</small>`;track('billboard_pictures_saved',{count:cells.length,how:'download'});askSupportIn($('#gDone'),'billboard','Pictures saved! Did Park Plot save you time?')};
- if($('#gDir')){$('#gDir').onclick=()=>sendToGame(false);getGameDir().then(h=>{if(h&&$('#gDirNote')){$('#gDirNote').innerHTML='Sends to your game\'s UserMedia folder. <a href="#" id="gRepick">Change folder</a>';$('#gRepick').onclick=e=>{e.preventDefault();sendToGame(true)}}})}
- $('#gZip').onclick=async()=>{const b=$('#gZip');b.disabled=true;b.textContent='Making pictures…';try{const files=[];for(const x of cells){const bl=await tilePNG(x);files.push({name:`${base}-${x.name}.png`,data:new Uint8Array(await bl.arrayBuffer())})}
+ async function billboardZip(){const files=[];for(const x of cells){const bl=await tilePNG(x);files.push({name:`${base}-${x.name}.png`,data:new Uint8Array(await bl.arrayBuffer())})}
   const guide=['Park Plot billboard guide — '+st.S.name,'','Copy the PNG pictures into: Documents\\Frontier Developments\\Planet Coaster 2\\UserMedia','Each billboard: the 32m billboard laid flat and scaled to 500% ('+bbTxt()+'), long side north-south.',`Start with ${first} at the north-west corner of the area.`,'',...cells.map(x=>`${x.name}: east ${fmt(x.e)}, south ${fmt(x.so)}`),'','Unofficial fan tool. Not made or endorsed by any game company.'].join('\r\n');
-  files.push({name:'PLACEMENT-GUIDE.txt',data:new TextEncoder().encode(guide)});
-  if(await saveFile(makeZip(files),`${base}-billboards.zip`)){track('billboard_pictures_saved',{count:cells.length,how:'zip'});askSupportIn($('#gDone'),'billboard','Pictures saved! Did Park Plot save you time?')}}catch(e){toast('Could not make the zip: '+e.message,true)}b.disabled=false;b.textContent=`⬇ Download all ${cells.length} pictures (.zip)`};
+  files.push({name:'PLACEMENT-GUIDE.txt',data:new TextEncoder().encode(guide)});return saveFile(makeZip(files),`${base}-billboards.zip`)}
+ if($('#gDl'))$('#gDl').onclick=async()=>{const b=$('#gDl');if(b.disabled)return;b.disabled=true;b.textContent='Making pictures…';let ok=false;
+  try{ok=await billboardZip()}catch(e){toast('Could not make the pictures: '+(e&&e.message||e),true)}
+  b.disabled=false;b.textContent=`⬇ Download the ${cells.length} pictures (one .zip file)`;if(!ok)return;
+  if($('#gDone'))$('#gDone').innerHTML=`<small>✓ Saved as <b>${base}-billboards.zip</b> (usually in Downloads). Open it, press Ctrl+A, and copy the pictures into UserMedia. Then start the game (step 3).</small>`;track('billboard_pictures_saved',{count:cells.length,how:'download'});askSupportIn($('#gDone'),'billboard','Pictures saved! Did Park Plot save you time?')};
+ if($('#gDir')){$('#gDir').onclick=()=>sendToGame(false);getGameDir().then(h=>{if(h&&$('#gDirNote')){$('#gDirNote').innerHTML='Sends to your game\'s UserMedia folder. <a href="#" id="gRepick">Change folder</a>';$('#gRepick').onclick=e=>{e.preventDefault();sendToGame(true)}}})}
+ $('#gZip').onclick=async()=>{const b=$('#gZip');if(b.disabled)return;b.disabled=true;b.textContent='Making pictures…';try{if(await billboardZip()){track('billboard_pictures_saved',{count:cells.length,how:'zip'});askSupportIn($('#gDone'),'billboard','Pictures saved! Did Park Plot save you time?')}}catch(e){toast('Could not make the zip: '+e.message,true)}b.disabled=false;b.textContent=`⬇ Download all ${cells.length} pictures (.zip)`};
  if($('#gOne'))$('#gOne').onclick=()=>{const L=$('#gList');L.style.display='flex';L.innerHTML=cells.map(x=>`<button class="btn" data-tile="${x.name}">${x.name}.png</button>`).join('');L.querySelectorAll('[data-tile]').forEach(b=>b.onclick=async()=>{const x=cells.find(c=>c.name===b.dataset.tile);await saveFile(await tilePNG(x),`${base}-${x.name}.png`)})};
 }
 // optional viewer download support (artifact viewer); plain links work in the standalone file
